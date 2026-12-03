@@ -84,7 +84,7 @@
  </div>
 </div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 12.0 · PERFORMANCE UPDATE</p></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 13.0 · LIVING CITY</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -419,18 +419,26 @@ function addTrafficCar(axis,lane,position,direction,colorIndex,speed){
  const v=makeCar(trafficPalette[colorIndex%trafficPalette.length]);v.scale.setScalar(.82);
  const horizontal=axis==='x';v.position.set(horizontal?position:lane,.02,horizontal?lane:position);
  v.rotation.y=horizontal?(direction>0?Math.PI/2:-Math.PI/2):(direction>0?0:Math.PI);
- scene.add(v);trafficCars.push({mesh:v,axis,lane,direction,speed});
+ scene.add(v);
+ trafficCars.push({mesh:v,axis,lane,direction,cruiseSpeed:speed,speed:0,acceleration:5.5,braking:8});
 }
 for(let i=0;i<12;i++){const road=roadLines[(i%7)+2],dir=i%2?1:-1;if(i%2===0)addTrafficCar('x',road+(i%4<2?-3.1:3.1),-150+((i*47)%300),dir,i,5.5+(i%4)*1.15);else addTrafficCar('z',road+(i%4<2?-3.1:3.1),-150+((i*53)%300),dir,i,5+(i%3)*1.25)}
 // Peões simples a circular nos passeios.
-const pedestrians=[],pedestrianHeadGeometry=new THREE.SphereGeometry(.19,10,8),skinMats=[mat(0xb87959),mat(0xd49a76),mat(0x8e624e),mat(0xe0b18b)],clothes=[mat(0x315c78),mat(0x9b514c),mat(0x47745f),mat(0xc1a05b),mat(0x5b526e)];
+const pedestrians=[],pedestrianHeadGeometry=new THREE.SphereGeometry(.19,10,8),pedestrianLimbGeometry=new THREE.BoxGeometry(.16,.65,.18),skinMats=[mat(0xb87959),mat(0xd49a76),mat(0x8e624e),mat(0xe0b18b)],clothes=[mat(0x315c78),mat(0x9b514c),mat(0x47745f),mat(0xc1a05b),mat(0x5b526e)];
 function addPedestrian(x,z,axis,dir,index){
  const g=new THREE.Group(),shirt=clothes[index%clothes.length],skin=skinMats[index%skinMats.length];
- box(g,0,1.02,0,.48,.8,.3,shirt,false);const head=new THREE.Mesh(pedestrianHeadGeometry,skin);head.position.y=1.58;g.add(head);
- box(g,-.13,.38,0,.16,.65,.18,dark,false);box(g,.13,.38,0,.16,.65,.18,dark,false);
- g.position.set(x,0,z);scene.add(g);pedestrians.push({mesh:g,axis,dir,speed:.65+(index%3)*.18,origin:axis==='x'?x:z,range:5+(index%4),phase:index});
+ box(g,0,1.02,0,.48,.8,.3,shirt,false);
+ const head=new THREE.Mesh(pedestrianHeadGeometry,skin);head.position.y=1.58;g.add(head);
+ const legL=new THREE.Group(),legR=new THREE.Group(),armL=new THREE.Group(),armR=new THREE.Group();
+ legL.position.set(-.13,.68,0);legR.position.set(.13,.68,0);
+ armL.position.set(-.31,1.34,0);armR.position.set(.31,1.34,0);
+ for(const limb of [legL,legR]){const mesh=new THREE.Mesh(pedestrianLimbGeometry,dark);mesh.position.y=-.3;limb.add(mesh);g.add(limb)}
+ for(const limb of [armL,armR]){const mesh=new THREE.Mesh(pedestrianLimbGeometry,shirt);mesh.position.y=-.25;limb.add(mesh);g.add(limb)}
+ g.position.set(x,0,z);scene.add(g);
+ pedestrians.push({mesh:g,axis,dir,speed:.65+(index%3)*.18,origin:axis==='x'?x:z,range:5+(index%4),phase:index,legL,legR,armL,armR});
 }
-for(let i=0;i<16;i++){const road=roadLines[(i%7)+2],side=i%2?1:-1;if(i%2===0)addPedestrian(-145+(i*19)%285,road+side*9,'x',i%4<2?1:-1,i);else addPedestrian(road+side*9,-145+(i*23)%285,'z',i%4<2?1:-1,i)}
+for(let i=0;i<24;i++){const road=roadLines[(i%7)+2],side=i%2?1:-1;if(i%2===0)addPedestrian(-145+(i*19)%285,road+side*9,'x',i%4<2?1:-1,i);else addPedestrian(road+side*9,-145+(i*23)%285,'z',i%4<2?1:-1,i)}
+for(let i=0;i<6;i++)addPedestrian(-125+i*48,-143,'x',i%2?1:-1,24+i);
 // Candeeiros com luzes reais, ativadas no modo noturno.
 const streetLamps=[],lampLights=[];
 function addStreetLamp(x,z){
@@ -442,21 +450,97 @@ function addStreetLamp(x,z){
  streetLamps.push(bulb);lampLights.push(light);
 }
 for(const z of [-120,-60,0,60,120])for(const x of [-120,-60,0,60,120])if((x+z)%120===0)addStreetLamp(x+7,z+7);
-// Semáforos com alternância de sinais.
-const signals=[],trafficLensGeometry=new THREE.SphereGeometry(.14,10,8);
+// Semáforos coordenados: verde alternado para os dois eixos, com transição amarela.
+const signals=[],signalControllers=[],trafficLensGeometry=new THREE.SphereGeometry(.14,10,8);
 function addTrafficSignal(x,z,orientation=0){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=orientation;scene.add(g);
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,4.1,7),mat(0x39434a));pole.position.set(0,2.05,0);g.add(pole);box(g,0,4.25,0,.55,1.25,.42,dark,false);
- const lenses=[0xff3d36,0xffc34e,0x42d77a].map((c,i)=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.15});const o=new THREE.Mesh(trafficLensGeometry,m);o.position.set(0,4.62-i*.37,.23);g.add(o);return m});signals.push(lenses);
+ const lenses=[0xff3d36,0xffc34e,0x42d77a].map((c,i)=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.08});const o=new THREE.Mesh(trafficLensGeometry,m);o.position.set(0,4.62-i*.37,.23);g.add(o);return m});
+ signals.push(lenses);signalControllers.push({x:x-5,z:z-5,axis:orientation===0?'x':'z',offset:signalControllers.length*.65,lenses});
 }
 for(const [x,z] of [[-60,-60],[0,-60],[60,-60],[-60,0],[0,0],[60,0],[-60,60],[0,60],[60,60]])addTrafficSignal(x+5,z+5,(x+z)%120===0?0:Math.PI/2);
 let nightMode=false,cityClock=0;
 function toggleNight(){nightMode=!nightMode;scene.background.set(nightMode?0x101d32:0x9aa99f);scene.fog.color.set(nightMode?0x101d32:0x9aa99f);sky.visible=!nightMode;sun.intensity=nightMode?.38:3.2;hemi.intensity=nightMode?.42:1.8;renderer.toneMappingExposure=nightMode?.86:1.18;streetLamps.forEach(m=>m.emissiveIntensity=nightMode?1.8:0);lampLights.forEach(l=>l.intensity=nightMode?1.7:0);toast(nightMode?'NOITE EM VICE CITY':'DIA EM VICE CITY')}
+function getSignalPhase(offset=0){
+ const phase=(cityClock+offset)%18;
+ if(phase<7.5)return {greenAxis:'x',yellowAxis:null};
+ if(phase<9)return {greenAxis:null,yellowAxis:'x'};
+ if(phase<16.5)return {greenAxis:'z',yellowAxis:null};
+ return {greenAxis:null,yellowAxis:'z'};
+}
+function trafficSignalState(car){
+ let nearest=null,nearestAhead=Infinity;
+ const p=car.mesh.position;
+ for(const signal of signalControllers){
+  const laneDistance=car.axis==='x'?Math.abs(p.z-signal.z):Math.abs(p.x-signal.x);
+  const ahead=car.axis==='x'?(signal.x-p.x)*car.direction:(signal.z-p.z)*car.direction;
+  if(laneDistance<7.5&&ahead>0&&ahead<18&&ahead<nearestAhead){nearest=signal;nearestAhead=ahead}
+ }
+ if(!nearest)return null;
+ const phase=getSignalPhase(nearest.offset);
+ if(phase.greenAxis===car.axis)return null;
+ if(phase.yellowAxis===car.axis&&nearestAhead<8)return null;
+ return {distance:nearestAhead,state:phase.yellowAxis===car.axis?'yellow':'red'};
+}
+function updateTrafficSignals(){
+ for(const signal of signalControllers){
+  const phase=getSignalPhase(signal.offset);
+  const active=phase.greenAxis===signal.axis?2:phase.yellowAxis===signal.axis?1:0;
+  signal.lenses.forEach((m,i)=>m.emissiveIntensity=i===active?1.7:.06);
+ }
+}
+function updateTraffic(dt){
+ const heroVehicle=inCar?activeCar:null;
+ for(const v of trafficCars){
+  const p=v.mesh.position,coord=v.axis==='x'?'x':'z',current=p[coord];
+  let target=v.cruiseSpeed;
+  const light=trafficSignalState(v);
+  if(light&&(light.state==='red'||light.state==='yellow'&&light.distance>8)){
+   const stoppingDistance=Math.max(0,light.distance-5.2);
+   target=Math.min(target,Math.sqrt(2*v.braking*stoppingDistance));
+  }
+  for(const other of trafficCars){
+   if(other===v||other.axis!==v.axis||Math.abs(other.lane-v.lane)>1.2)continue;
+   const gap=(other.mesh.position[coord]-current)*v.direction;
+   if(gap>0&&gap<10)target=Math.min(target,Math.max(0,(gap-4.6)*1.25));
+  }
+  if(heroVehicle){
+   const lateral=v.axis==='x'?Math.abs(p.z-heroVehicle.position.z):Math.abs(p.x-heroVehicle.position.x);
+   const ahead=(heroVehicle.position[coord]-current)*v.direction;
+   if(lateral<3.1&&ahead>0&&ahead<10)target=Math.min(target,Math.max(0,(ahead-4.8)*1.2));
+  }
+  const rate=target<v.speed?v.braking:v.acceleration;
+  v.speed+=THREE.MathUtils.clamp(target-v.speed,-rate*dt,rate*dt);
+  const delta=v.direction*v.speed*dt;
+  p[coord]+=delta;
+  if(p[coord]>170)p[coord]=-170;
+  if(p[coord]<-170)p[coord]=170;
+ }
+}
+function updatePedestrians(dt){
+ const focus=inCar?activeCar:player;
+ for(const p of pedestrians){
+  const pos=p.mesh.position,near=pos.distanceToSquared(focus.position)<36;
+  if(!near)p.phase+=dt*p.speed*p.dir;
+  const offset=Math.sin(p.phase)*p.range;
+  if(p.axis==='x')pos.x=p.origin+offset;else pos.z=p.origin+offset;
+  if(near){
+   const dx=focus.position.x-pos.x,dz=focus.position.z-pos.z;
+   p.mesh.rotation.y=Math.atan2(dx,dz);
+  }else{
+   const facing=Math.cos(p.phase)*p.dir;
+   p.mesh.rotation.y=p.axis==='x'?(facing>0?Math.PI/2:-Math.PI/2):(facing>0?0:Math.PI);
+  }
+  const gait=near?0:Math.sin(p.phase*2.7)*.48;
+  p.legL.rotation.x=gait;p.legR.rotation.x=-gait;
+  p.armL.rotation.x=-gait*.8;p.armR.rotation.x=gait*.8;
+ }
+}
 function updateLivingCity(dt){
  cityClock+=dt;waterUniforms.uTime.value=cityClock;
- for(const v of trafficCars){const p=v.mesh.position,delta=v.direction*v.speed*dt;if(v.axis==='x'){p.x+=delta;if(p.x>170)p.x=-170;if(p.x< -170)p.x=170}else{p.z+=delta;if(p.z>170)p.z=-170;if(p.z< -170)p.z=170}}
- for(const p of pedestrians){const pos=p.mesh.position;p.phase+=dt*p.speed*p.dir;const offset=Math.sin(p.phase)*p.range;if(p.axis==='x')pos.x=p.origin+offset;else pos.z=p.origin+offset;p.mesh.rotation.y=p.axis==='x'?(Math.cos(p.phase)*p.dir>0?Math.PI/2:-Math.PI/2):(Math.cos(p.phase)*p.dir>0?0:Math.PI)}
- const phase=(cityClock%18)/18;signals.forEach((lenses,i)=>{const t=(phase+i*.075)%1,active=t<.43?0:t<.5?1:2;lenses.forEach((m,j)=>m.emissiveIntensity=j===active?1.5:.08)});
+ updateTraffic(dt);
+ updatePedestrians(dt);
+ updateTrafficSignals();
 }
 
 // Mission checkpoints, each activated in sequence whether on foot or in a vehicle.
@@ -582,6 +666,8 @@ function carHitsBuilding(x,z,yaw){
 function moveCar(dx,dz){
  const nx=activeCar.position.x+dx,nz=activeCar.position.z+dz,yaw=activeCar.rotation.y;
  if(carOutOfBounds(nx,nz)){carSpeed=0;return;}
+ const hitsTraffic=trafficCars.some(v=>Math.hypot(nx-v.mesh.position.x,nz-v.mesh.position.z)<3.1);
+ if(hitsTraffic){carSpeed=0;return}
  if(!carHitsBuilding(nx,activeCar.position.z,yaw))activeCar.position.x=nx;else carSpeed=0;
  if(!carHitsBuilding(activeCar.position.x,nz,yaw))activeCar.position.z=nz;else carSpeed=0;
 }
