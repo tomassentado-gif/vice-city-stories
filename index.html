@@ -370,7 +370,7 @@ for(const [x,z] of [[-15,-45],[45,-45],[45,45]])buildingColliders.push({minX:x-6
 
 // V9.0 — marcadores luminosos para identificar os dois locais pessoais.
 function makeLocationBeacon(x,z,color){const group=new THREE.Group();group.position.set(x,0,z);const ring=new THREE.Mesh(new THREE.TorusGeometry(2,.16,8,28),new THREE.MeshBasicMaterial({color}));ring.rotation.x=-Math.PI/2;ring.position.y=.18;group.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3.8,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.35}));beam.position.y=2;group.add(beam);const cap=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),new THREE.MeshBasicMaterial({color}));cap.position.y=4;group.add(cap);scene.add(group);return group}
-const apartmentBeacon=makeLocationBeacon(135,123,0x8ed1df);const garageBeacon=makeLocationBeacon(15,29,0xf0c64e);
+const apartmentBeacon=makeLocationBeacon(135,123,0x8ed1df);const garageBeacon=makeLocationBeacon(15,29,0xf0c64e);const cafeBeacon=makeLocationBeacon(54,-45,0xffbd72);
 // V8.0 — apartamento seguro, acessível a partir da entrada exterior.
 const homeGroup=new THREE.Group();homeGroup.position.set(135,0,135);scene.add(homeGroup);
 const homeFloor=mat(0x8b7967),homeWall=mat(0xd9cbb5),homeDark=mat(0x35414a),homeAccent=mat(0xc77d58);
@@ -679,6 +679,7 @@ function purchaseWorkshopUpgrade(key){
   const body=activeCar.children.find(child=>child.isMesh&&child.material&&child.material.color);
   if(!body){toast('NÃO FOI POSSÍVEL APLICAR A PINTURA');return}
   body.material.color.setHex(0x8b6c9e);
+  try{localStorage.setItem('viceCityPremiumPaintStyle',activeCar.userData.vehicleStyle||'classic')}catch(e){}
  }
  money-=product.cost;workshopUpgrades[key]=true;syncMoney();saveWorkshopUpgrades();toast(product.label+' ADQUIRIDO');
 }
@@ -760,6 +761,14 @@ function loadVehicle(){
 }
 function loadSavedVehicle(){const data=readSavedVehicle();if(data)restoreSavedVehicle(data)}
 loadSavedVehicle();
+if(workshopUpgrades.paint){
+ try{
+  const premiumStyle=localStorage.getItem('viceCityPremiumPaintStyle');
+  const premiumCar=garageFleet.find(v=>v.userData.vehicleStyle===premiumStyle)||garageFleet[0];
+  const premiumBody=premiumCar?.children.find(child=>child.isMesh&&child.material&&child.material.color);
+  if(premiumBody){premiumBody.material.color.setHex(0x8b6c9e);activeCar=premiumCar;garageVehicleIndex=garageFleet.indexOf(premiumCar)}
+ }catch(e){}
+}
 function startMission(){if(!missionStarted){missionStarted=true;updateObjective();toast('MISSÃO ACEITE: '+missions[0].title);return;}if(missionDone){toast('JÁ CONCLUÍSTE OS TRABALHOS INICIAIS');return;}toast('MISSÃO ATIVA: '+missions[checkpointIndex].target)}
 const playButton=document.querySelector('#play');playButton.addEventListener('click',e=>{e.preventDefault();start()});playButton.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')start()});document.querySelector('#again').onclick=()=>document.querySelector('#complete').style.display='none';
 function overlapsBuilding(x,z,r=1.2){return buildingColliders.some(b=>x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)}
