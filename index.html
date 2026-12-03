@@ -104,7 +104,7 @@ function addVerticalRoad(x,a,b){box(roadGroup,x,-.09,(a+b)/2,14,.18,b-a,asphalt,
 for(const z of roadLines){let parts=[[-170,170]];for(const c of campusRoadCuts)if(z>=c.minZ-7&&z<=c.maxZ+7)parts=parts.flatMap(([a,b])=>roadIntervals(a,b,c.minX-7,c.maxX+7));for(const [a,b] of parts)addHorizontalRoad(z,a,b)}
 for(const x of roadLines){let parts=[[-170,170]];for(const c of campusRoadCuts)if(x>=c.minX-7&&x<=c.maxX+7)parts=parts.flatMap(([a,b])=>roadIntervals(a,b,c.minZ-7,c.maxZ+7));for(const [a,b] of parts)addVerticalRoad(x,a,b)}
 // Acessos dedicados ao hospital e ao estádio, ligados à malha principal.
-addHorizontalRoad(103,-230,-150);addHorizontalRoad(-60,-230,-170);addVerticalRoad(-220,-130,110);
+addHorizontalRoad(103,-230,-150);addHorizontalRoad(-60,-230,-150);addVerticalRoad(-220,-130,110);
 // Pavements and properly aligned city blocks: buildings sit BETWEEN roads, never on road surfaces.
 const buildingColliders=[];
 let seed=27;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
@@ -527,7 +527,7 @@ function drawMap(){
  ctx.fillStyle='#56636a';for(const n of roadLines){const p=150+n*MAP_SCALE;ctx.fillRect(p-4,0,8,300);ctx.fillRect(0,p-4,300,8)}
  const westRoadX=150-220*MAP_SCALE;ctx.fillRect(westRoadX-4,150-130*MAP_SCALE,8,240*MAP_SCALE);
  ctx.fillRect(150-230*MAP_SCALE,150+103*MAP_SCALE-4,80*MAP_SCALE,8);
- ctx.fillRect(150-230*MAP_SCALE,150-60*MAP_SCALE-4,60*MAP_SCALE,8);
+ ctx.fillRect(150-230*MAP_SCALE,150-60*MAP_SCALE-4,80*MAP_SCALE,8);
  ctx.fillStyle='#36899b';ctx.fillRect(0,0,300,24);ctx.fillStyle='#d4b88d';ctx.fillRect(0,24,300,5);
  const mapPoints=[{name:'CAFÉ',x:45,z:-45,color:'#ffbd72'},{name:'MOTEL',x:-15,z:-45,color:'#ffbd72'},{name:'MERCADO',x:45,z:45,color:'#ffbd72'},{name:'HOSPITAL',x:-190,z:75,color:'#8ed1df'},{name:'MARINA',x:105,z:-183,color:'#8ed1df'},{name:'ESTÁDIO',x:-190,z:-90,color:'#8ed1df'},{name:'GARAGEM',x:15,z:23,color:'#f0c64e'},{name:'APARTAMENTO',x:135,z:123,color:'#8ed1df'}];
  mapPoints.forEach((p,i)=>{const active=missionStarted&&!missionDone&&i===checkpointIndex;const x=150+p.x*MAP_SCALE,y=150+p.z*MAP_SCALE;ctx.fillStyle=active?'#ffbd72':p.color;ctx.beginPath();ctx.arc(x,y,(p.name==='GARAGEM'||p.name==='APARTAMENTO')?6:(active?7:4),0,Math.PI*2);ctx.fill();ctx.font=(p.name==='GARAGEM'||p.name==='APARTAMENTO'||active)?'bold 9px Inter':'8px Inter';ctx.textAlign='center';ctx.fillStyle=active?'#fff':p.color;ctx.fillText(p.name,x,y-8)});
