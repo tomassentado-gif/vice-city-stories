@@ -96,7 +96,7 @@ body.in-interior #mapwrap,body.in-interior #gps-label,body.in-interior #mission,
 <div id="workshop-panel" class="interior-panel"><h3>OFICINA SUNSET</h3><p>Melhora o teu veículo. As melhorias ficam guardadas neste dispositivo e aplicam-se à tua condução.</p><button id="buy-engine" type="button" data-buy="engine">MOTOR AFINADO<span>Mais aceleração e velocidade · € 450</span></button><button id="buy-handling" type="button" data-buy="handling">DIREÇÃO E SUSPENSÃO<span>Direção mais rápida · € 350</span></button><button id="buy-paint" type="button" data-buy="paint">PINTURA PREMIUM<span>Cor exclusiva para o veículo · € 150</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DA OFICINA · I</button></div>
 <div id="cafe-panel" class="interior-panel"><h3>CAFÉ SUNSET</h3><p>Faz uma pausa antes de voltares às ruas de Vice City.</p><button id="buy-coffee" type="button">COMPRAR CAFÉ<span>Recupera toda a resistência · € 15</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DO CAFÉ · I</button></div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 16.0 · ROAD NETWORK</p></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 17.0 · ARCHITECTURE</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -442,21 +442,90 @@ for(let ix=-5;ix<=4;ix++)for(let iz=-5;iz<=4;iz++){
  const use=uses[Math.abs((ix+5)*7+(iz+5)*11)%uses.length];
  cityBlocks.push({id:district.id+'-'+ix+'-'+iz,x,z,districtId:district.id,district,use});
 }
-const buildingProfiles={
- office:{minW:10.2,maxW:13,minD:10,maxD:13,minH:23,maxH:38},
- mixed:{minW:9.2,maxW:12,minD:9,maxD:12,minH:13,maxH:26},
- 'mixed-use':{minW:9.2,maxW:12,minD:9,maxD:12,minH:13,maxH:26},
- commercial:{minW:9,maxW:12.5,minD:8.5,maxD:12,minH:9,maxH:18},
- retail:{minW:8.5,maxW:11.5,minD:8,maxD:11,minH:7.5,maxH:15},
- residential:{minW:8.5,maxW:11.5,minD:8.5,maxD:11.5,minH:8,maxH:19},
- hotel:{minW:10,maxW:13,minD:9.5,maxD:13,minH:13,maxH:25},
- waterfront:{minW:9,maxW:12.5,minD:8.5,maxD:12,minH:8,maxH:17}
+
+/* FASE C — Architectural library: massing, facade rhythm, storefronts and rooflines. */
+const architectureProfiles={
+ artDecoHotel:{minW:8.1,maxW:9.1,minD:8.1,maxD:9.1,minH:14,maxH:21,windows:'warm',balconies:true},
+ coastalRetail:{minW:7.8,maxW:8.9,minD:7.8,maxD:8.9,minH:9,maxH:15,windows:'warm',shop:true},
+ marinaHotel:{minW:8.2,maxW:9.2,minD:8.2,maxD:9.2,minH:12,maxH:18,windows:'warm',balconies:true},
+ marinaLowrise:{minW:7.8,maxW:9.1,minD:7.8,maxD:9.1,minH:8.5,maxH:14,windows:'warm',balconies:true},
+ officeTower:{minW:8.2,maxW:9.1,minD:8.2,maxD:9.1,minH:25,maxH:37,windows:'office'},
+ cityMixed:{minW:8,maxW:9,minD:8,maxD:9,minH:14,maxH:23,windows:'office',shop:true,balconies:true},
+ commercialBlock:{minW:8,maxW:9.1,minD:8,maxD:9.1,minH:10,maxH:17,windows:'warm',shop:true},
+ cornerShop:{minW:7.7,maxW:8.8,minD:7.7,maxD:8.8,minH:8,maxH:13,windows:'warm',shop:true},
+ midtownApartment:{minW:8.1,maxW:9.2,minD:8.1,maxD:9.2,minH:12,maxH:20,windows:'warm',balconies:true},
+ midtownMixed:{minW:8,maxW:9.1,minD:8,maxD:9.1,minH:12,maxH:19,windows:'warm',shop:true,balconies:true},
+ sunsetResidence:{minW:8,maxW:9.2,minD:8,maxD:9.2,minH:8,maxH:14,windows:'warm',balconies:true},
+ localShop:{minW:7.8,maxW:8.9,minD:7.8,maxD:8.9,minH:8,maxH:12,windows:'warm',shop:true},
+ bayResidence:{minW:8.1,maxW:9.2,minD:8.1,maxD:9.2,minH:9,maxH:16,windows:'warm',balconies:true},
+ bayShop:{minW:7.8,maxW:9,minD:7.8,maxD:9,minH:8,maxH:13,windows:'warm',shop:true},
+ civicMidrise:{minW:8.1,maxW:9.1,minD:8.1,maxD:9.1,minH:12,maxH:20,windows:'office'}
 };
-const facadeInstances={windows:[],sills:[],lintels:[]},facadeDummy=new THREE.Object3D();
-const facadeSillMaterial=mat(0x858b89),facadeLintelMaterial=mat(0xe5ded0);
-function queueFacadeInstance(list,x,y,z){
- facadeDummy.position.set(x,y,z);facadeDummy.rotation.set(0,0,0);facadeDummy.scale.set(1,1,1);
+function chooseArchitecture(block){
+ if(block.districtId==='oceanfront')return block.use==='hotel'?'artDecoHotel':'coastalRetail';
+ if(block.districtId==='marina')return block.use==='hotel'?'marinaHotel':'marinaLowrise';
+ if(block.districtId==='downtown'){
+  if(block.use==='office')return 'officeTower';
+  if(block.use==='mixed-use')return 'cityMixed';
+  if(block.use==='commercial')return 'commercialBlock';
+  return 'cornerShop';
+ }
+ if(block.districtId==='midtown'){
+  if(block.use==='residential')return 'midtownApartment';
+  if(block.use==='mixed-use')return 'midtownMixed';
+  return 'localShop';
+ }
+ if(block.districtId==='sunset')return block.use==='retail'?'localShop':'sunsetResidence';
+ if(block.districtId==='eastbay')return block.use==='retail'?'bayShop':'bayResidence';
+ return 'civicMidrise';
+}
+function roadLotClearance(axis,coordinate){
+ const values=roadLines.slice().sort((a,b)=>a-b);
+ let lower=null,upper=null;
+ for(const v of values){if(v<coordinate)lower=v;else if(v>coordinate){upper=v;break}}
+ if(lower===null||upper===null)return 12;
+ const direction=axis==='x'?'vertical':'horizontal';
+ return upper-lower-(getRoadSpec(direction,lower).totalWidth/2)-(getRoadSpec(direction,upper).totalWidth/2);
+}
+const facadeInstances={
+ windows:[],officeWindows:[],sills:[],lintels:[],balconyDecks:[],balconyRails:[],
+ decoFins:[],decoBands:[],shopWindows:[],shopAwnings:[],shopColumns:[],roofUnits:[],roofTrim:[]
+};
+const facadeDummy=new THREE.Object3D();
+function queueFacadeInstance(list,x,y,z,sx=1,sy=1,sz=1,rotationY=0){
+ facadeDummy.position.set(x,y,z);facadeDummy.rotation.set(0,rotationY,0);facadeDummy.scale.set(sx,sy,sz);
  facadeDummy.updateMatrix();list.push(facadeDummy.matrix.clone());
+}
+const facadeSillMaterial=mat(0x858b89),facadeLintelMaterial=mat(0xe5ded0);
+const balconyDeckMaterial=mat(0x777f80),balconyRailMaterial=mat(0xe8e0d1);
+const decoTrimMaterial=mat(0xf0dfc7),decoBandMaterial=mat(0xe8d8c0);
+const awningMaterial=mat(0xb65f50),shopColumnMaterial=mat(0xe9dfca);
+const roofUnitMaterial=mat(0x687579),roofTrimMaterial=mat(0xf1dfc4);
+const officeGlassMaterial=mat(0x476879,.28,.3);
+const storefrontGlassMaterial=mat(0x6b9da7,.22,.16);
+const facadeSignMaterials=new Map();
+function facadeSignMaterial(label,color){
+ const key=label+'|'+color;
+ if(facadeSignMaterials.has(key))return facadeSignMaterials.get(key);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=112;
+ const c=canvas.getContext('2d');c.fillStyle=color;c.fillRect(0,0,512,112);
+ c.strokeStyle='#e7c68e';c.lineWidth=7;c.strokeRect(4,4,504,104);
+ c.fillStyle='#fff4dc';c.font='bold 54px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(label,256,57);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});
+ facadeSignMaterials.set(key,material);return material;
+}
+function addFacadeSign(label,bx,by,bz,width,color){
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,.88),facadeSignMaterial(label,color));
+ mesh.position.set(bx,by,bz);mesh.renderOrder=2;scene.add(mesh);
+}
+function getStoreLabel(block,index){
+ if(block.districtId==='oceanfront')return ['OCEAN HOTEL','BEACH CLUB','SUNSET BAR'][index%3];
+ if(block.districtId==='marina')return ['MARINA GRILL','YACHT CLUB','BAY CAFE'][index%3];
+ if(block.districtId==='downtown')return ['CITY MARKET','VICE MOTORS','CAFE 86','DELUXE'][index%4];
+ if(block.districtId==='eastbay')return ['BAY MARKET','PALM CAFE','LAUNDRY'][index%3];
+ if(block.districtId==='midtown')return ['FOOD MART','CORNER SHOP','CAFE 86'][index%3];
+ return ['SUNSET SHOP','DELI','BAR 86'][index%3];
 }
 const parkTreeGeometry=new THREE.SphereGeometry(1.15,10,8),parkTreeMaterial=mat(0x58744d),parkTrunkMaterial=mat(0x806044),parkGroundMaterials=[mat(0x79936a),mat(0x88a071)],parkPathMaterial=mat(0xc8b995);
 function buildPocketPark(block){
@@ -473,33 +542,130 @@ function buildPocketPark(block){
   box(scene,x+dx,.72,z+2.15,.12,.48,.12,mat(0x343e43),false);
  }
 }
-for(const block of cityBlocks){
- const cx=block.x,cz=block.z;
- if(block.use==='pocket-park'){buildPocketPark(block);continue}
- const profile=buildingProfiles[block.use]||buildingProfiles.mixed;
- const w=profile.minW+rand()*(profile.maxW-profile.minW),d=profile.minD+rand()*(profile.maxD-profile.minD),h=profile.minH+rand()*(profile.maxH-profile.minH);
- const bx=cx+(rand()-.5)*.8,bz=cz+(rand()-.5)*.8;
- box(scene,bx,-.015,bz,12,.22,12,sidewalk,false);
- const palette=block.district.palette,bm=mat(palette[Math.floor(rand()*palette.length)]);
- box(scene,bx,h/2,bz,w,h,d,bm);
- box(scene,bx,h+.18,bz,w*.78,.36,d*.78,mat(0x737b7b));
- for(let yy=2.4;yy<h-1;yy+=2.8)for(let xx=-w/2+1;xx<w/2-.4;xx+=1.8){
-  queueFacadeInstance(facadeInstances.windows,bx+xx,yy,bz+d/2+.025);
-  queueFacadeInstance(facadeInstances.windows,bx+xx,yy,bz-d/2-.025);
-  queueFacadeInstance(facadeInstances.sills,bx+xx,yy-.53,bz+d/2+.07);
-  queueFacadeInstance(facadeInstances.lintels,bx+xx,yy+.51,bz+d/2+.065);
+function addBuildingWindows(bx,bz,w,d,h,style,profile){
+ const shop=!!profile.shop,firstY=shop?4.05:2.55,step=style==='officeTower'?3.15:2.75;
+ const useOfficeGlass=profile.windows==='office';
+ const windowList=useOfficeGlass?facadeInstances.officeWindows:facadeInstances.windows;
+ const cols=Math.max(2,Math.floor(w/2.15));
+ for(let y=firstY;y<h-1;y+=step){
+  for(let col=0;col<cols;col++){
+   const x=-w/2+(col+.5)*w/cols;
+   const ww=Math.min(useOfficeGlass?1.38:1.08,w/cols*.68);
+   const wh=style==='officeTower'?1.42:1.18;
+   queueFacadeInstance(windowList,bx+x,y,bz+d/2+.045,ww,wh,.065);
+   queueFacadeInstance(windowList,bx+x,y,bz-d/2-.045,ww,wh,.065);
+   if(!useOfficeGlass){
+    queueFacadeInstance(facadeInstances.sills,bx+x,y-.67,bz+d/2+.07,ww*1.1,.07,.13);
+    queueFacadeInstance(facadeInstances.lintels,bx+x,y+.67,bz+d/2+.07,ww*1.08,.055,.1);
+   }
+  }
+  const sideCols=Math.max(2,Math.floor(d/2.25));
+  for(let col=0;col<sideCols;col++){
+   const z=-d/2+(col+.5)*d/sideCols,ww=Math.min(1.02,d/sideCols*.68);
+   queueFacadeInstance(windowList,bx+w/2+.045,y,bz+z,.065,1.18,ww,Math.PI/2);
+   queueFacadeInstance(windowList,bx-w/2-.045,y,bz+z,.065,1.18,ww,Math.PI/2);
+  }
  }
- const trim=mat(0xeee2cf,.72),shadowTrim=mat(0x777f80,.82);
+ if(shop){
+  for(const x of [-w*.23,w*.23]){
+   queueFacadeInstance(facadeInstances.shopWindows,bx+x,1.75,bz+d/2+.055,Math.min(2.15,w*.34),2.15,.085);
+  }
+ }
+}
+function addResidentialBalconies(bx,bz,w,d,h,style){
+ const floors=Math.floor((h-4)/3.2),columns=style==='bayResidence'?3:2;
+ for(let floor=0;floor<floors;floor++){
+  const y=3.0+floor*3.2;
+  for(let col=0;col<columns;col++){
+   if((floor+col)%3===2&&style!=='artDecoHotel')continue;
+   const x=columns===3?-w*.3+col*w*.3:(col===0?-w*.25:w*.25);
+   const balconyW=Math.min(1.65,w*.25);
+   queueFacadeInstance(facadeInstances.balconyDecks,bx+x,y-.16,bz+d/2+.38,balconyW,.16,.82);
+   queueFacadeInstance(facadeInstances.balconyRails,bx+x,y+.48,bz+d/2+.76,balconyW,.09,.09);
+   for(const side of [-1,1])queueFacadeInstance(facadeInstances.balconyRails,bx+x+side*balconyW/2,y+.25,bz+d/2+.38,.08,.5,.75);
+  }
+ }
+}
+function addArtDecoDetails(bx,bz,w,d,h){
  for(const side of [-1,1]){
-  box(scene,bx-w/2+.18,h/2,bz+side*(d/2+.07),.16,h,.16,trim,false);
-  box(scene,bx+w/2-.18,h/2,bz+side*(d/2+.07),.16,h,.16,trim,false);
-  box(scene,bx,h-.12,bz+side*(d/2+.09),w+.25,.2,.2,trim,false);
+  for(const x of [-w*.39,w*.39])queueFacadeInstance(facadeInstances.decoFins,bx+x,h*.48,bz+side*(d/2+.09),.18,h*.9,.2);
+  queueFacadeInstance(facadeInstances.decoBands,bx,h-.6,bz+side*(d/2+.1),w*.94,.16,.18);
+  queueFacadeInstance(facadeInstances.decoBands,bx,4.0,bz+side*(d/2+.1),w*.94,.11,.14);
  }
- box(scene,bx,h+.42,bz,w*.84,.12,d*.84,shadowTrim,false);
- box(scene,bx,1.05,bz+d/2+.08,1.35,2.1,.12,mat(0x655b50),false);
- box(scene,bx,2.2,bz+d/2+.16,1.65,.12,.18,trim,false);
- if(rand()>.42)for(const side of [-1,1])box(scene,bx+w*.28,.95,bz+side*(d/2+.22),.72,.34,.34,mat(0x9da7a6),false);
- buildingColliders.push({minX:bx-w/2-.25,maxX:bx+w/2+.25,minZ:bz-d/2-.25,maxZ:bz+d/2+.25});
+ // Characteristic stepped crown and a narrow central rooftop tower.
+ box(scene,bx,h+.55,bz,w*.88,.45,d*.88,roofTrimMaterial,false);
+ box(scene,bx,h+1.45,bz,w*.72,1.45,d*.72,mat(0xe6c9ac),false);
+ box(scene,bx,h+2.35,bz,w*.48,.45,d*.5,roofTrimMaterial,false);
+ box(scene,bx,h+3.1,bz,w*.2,1.05,d*.22,mat(0xd19a81),false);
+ addResidentialBalconies(bx,bz,w,d,h,'artDecoHotel');
+}
+function addOfficeCrown(bx,bz,w,d,h){
+ box(scene,bx,h+.9,bz,w*.8,1.8,d*.8,mat(0x627b84),false);
+ box(scene,bx,h+1.9,bz,w*.86,.18,d*.86,roofTrimMaterial,false);
+ box(scene,bx,h+3.1,bz,w*.34,2.25,d*.34,mat(0x384e59),false);
+ queueFacadeInstance(facadeInstances.roofUnits,bx-w*.25,h+.6,bz-d*.2,.9,1.1,.9);
+ queueFacadeInstance(facadeInstances.roofUnits,bx+w*.25,h+.6,bz+d*.2,.9,1.1,.9);
+}
+function addResidentialRoof(bx,bz,w,d,h,style){
+ box(scene,bx,h+.18,bz,w*.9,.32,d*.9,roofTrimMaterial,false);
+ if(style==='bayResidence'||style==='sunsetResidence'){
+  box(scene,bx,h+.58,bz,w*.38,.55,d*.36,mat(0xd6c6ad),false);
+  queueFacadeInstance(facadeInstances.roofUnits,bx+w*.28,h+.55,bz-d*.2,.7,.9,.7);
+ }else{
+  queueFacadeInstance(facadeInstances.roofUnits,bx-w*.24,h+.62,bz-d*.22,.8,1,.8);
+  queueFacadeInstance(facadeInstances.roofUnits,bx+w*.22,h+.62,bz+d*.2,.65,.8,.65);
+ }
+}
+function addShopfront(bx,bz,w,d,h,block,index){
+ const label=getStoreLabel(block,index);
+ const awningColor=block.districtId==='oceanfront'?0xc66f67:block.districtId==='marina'?0x497e8b:0xc17957;
+ queueFacadeInstance(facadeInstances.shopAwnings,bx,3.05,bz+d/2+.42,w*.78,.18,.9);
+ addFacadeSign(label,bx,4.35,bz+d/2+.15,Math.min(w*.82,7),block.districtId==='oceanfront'?'#9c514b':block.districtId==='marina'?'#315a6a':'#17475b');
+ for(const x of [-w*.4,w*.4])queueFacadeInstance(facadeInstances.shopColumns,bx+x,1.65,bz+d/2+.12,.2,3.1,.22);
+ return awningColor;
+}
+function buildArchitecturalBlock(block,index){
+ const style=chooseArchitecture(block),profile=architectureProfiles[style]||architectureProfiles.civicMidrise;
+ const bx=block.x+(rand()-.5)*.24,bz=block.z+(rand()-.5)*.24;
+ const availableW=roadLotClearance('x',block.x)-.9,availableD=roadLotClearance('z',block.z)-.9;
+ const maxW=Math.max(profile.minW,Math.min(profile.maxW,availableW));
+ const maxD=Math.max(profile.minD,Math.min(profile.maxD,availableD));
+ const w=profile.minW+rand()*(maxW-profile.minW),d=profile.minD+rand()*(maxD-profile.minD);
+ const h=profile.minH+rand()*(profile.maxH-profile.minH);
+ const palette=block.district.palette,bm=mat(palette[Math.floor(rand()*palette.length)]);
+ const baseTrim=mat(0xe9dfcd,.72),capMat=mat(0x737b7b);
+ // A full block apron creates a consistent frontage but stays behind the new curb line.
+ box(scene,block.x,-.015,block.z,Math.min(12,availableW+.75),.22,Math.min(12,availableD+.75),sidewalk,false);
+ box(scene,bx,h/2,bz,w,h,d,bm);
+ box(scene,bx,.62,bz,w+.12,1.24,d+.12,mat(0x9c9b8e),false);
+ box(scene,bx,h+.16,bz,w*.86,.32,d*.86,capMat,false);
+ addBuildingWindows(bx,bz,w,d,h,style,profile);
+ if(profile.balconies)addResidentialBalconies(bx,bz,w,d,h,style);
+ if(style==='artDecoHotel')addArtDecoDetails(bx,bz,w,d,h);
+ else if(style==='officeTower')addOfficeCrown(bx,bz,w,d,h);
+ else if(style==='marinaHotel'||style==='marinaLowrise'||style==='bayResidence'||style==='sunsetResidence'||style==='midtownApartment'){
+  addResidentialRoof(bx,bz,w,d,h,style);
+ }
+ else if(style==='coastalRetail'||style==='commercialBlock'||style==='cornerShop'||style==='cityMixed'||style==='midtownMixed'||style==='localShop'||style==='bayShop'){
+  box(scene,bx,h+.38,bz,w*.92,.18,d*.92,baseTrim,false);
+  if(style==='coastalRetail'||style==='marinaLowrise'){
+   box(scene,bx,h+.85,bz,w*.34,.8,d*.35,mat(0xe6c8aa),false);
+  }
+ }
+ if(profile.shop)addShopfront(bx,bz,w,d,h,block,index);
+ if(style==='officeTower'){
+  for(const side of [-1,1])queueFacadeInstance(facadeInstances.roofTrim,bx,h*.55,bz+side*(d/2+.1),w*.94,.12,.16);
+ }else if(style==='artDecoHotel'){
+  addFacadeSign('HOTEL',bx,h+1.55,bz+d*.38,Math.min(w*.56,5),'#17475b');
+ }
+ // A restrained ground-floor entrance gives each building a visible front door.
+ box(scene,bx,1.15,bz+d/2+.075,1.0,2.3,.13,mat(0x344c55),false);
+ box(scene,bx,2.38,bz+d/2+.14,1.18,.12,.15,baseTrim,false);
+ buildingColliders.push({minX:bx-w/2-.18,maxX:bx+w/2+.18,minZ:bz-d/2-.18,maxZ:bz+d/2+.18});
+}
+for(const block of cityBlocks){
+ if(block.use==='pocket-park'){buildPocketPark(block);continue}
+ buildArchitecturalBlock(block,Math.abs((block.x+150)*7+(block.z+150)*11)%19);
 }
 function addFacadeBatch(matrices,geometry,material){
  if(!matrices.length)return;
@@ -511,6 +677,16 @@ function addFacadeBatch(matrices,geometry,material){
 addFacadeBatch(facadeInstances.windows,getBoxGeometry(1,.95,.06),glass);
 addFacadeBatch(facadeInstances.sills,getBoxGeometry(1.12,.07,.13),facadeSillMaterial);
 addFacadeBatch(facadeInstances.lintels,getBoxGeometry(1.08,.055,.1),facadeLintelMaterial);
+addFacadeBatch(facadeInstances.officeWindows,getBoxGeometry(1.05,1.05,.07),officeGlassMaterial);
+addFacadeBatch(facadeInstances.shopWindows,getBoxGeometry(1,1,1),storefrontGlassMaterial);
+addFacadeBatch(facadeInstances.balconyDecks,getBoxGeometry(1,1,1),balconyDeckMaterial);
+addFacadeBatch(facadeInstances.balconyRails,getBoxGeometry(1,1,1),balconyRailMaterial);
+addFacadeBatch(facadeInstances.decoFins,getBoxGeometry(1,1,1),decoTrimMaterial);
+addFacadeBatch(facadeInstances.decoBands,getBoxGeometry(1,1,1),decoBandMaterial);
+addFacadeBatch(facadeInstances.shopAwnings,getBoxGeometry(1,1,1),awningMaterial);
+addFacadeBatch(facadeInstances.shopColumns,getBoxGeometry(1,1,1),shopColumnMaterial);
+addFacadeBatch(facadeInstances.roofUnits,getBoxGeometry(1,1,1),roofUnitMaterial);
+addFacadeBatch(facadeInstances.roofTrim,getBoxGeometry(1,1,1),roofTrimMaterial);
 // V7.0 — concessionário/garagem no quarteirão central livre.
 const garageGroup=new THREE.Group();scene.add(garageGroup);
 box(garageGroup,15,.08,14,19,.16,14,mat(0x555e62),false);
@@ -576,7 +752,27 @@ function palm(x,z,s=1){
 }
 for(let x=-150;x<=150;x+=14){palm(x,-150,.9);palm(x,-165,.75)}
 // Distinct landmark buildings and signs.
-function landmark(x,z,color,name){box(scene,x,2.5,z,10,5,9,mat(color));box(scene,x,4.7,z+4.58,7,.65,.12,white,false);const sign=new THREE.Mesh(new THREE.BoxGeometry(5,.35,.08),mat(0xffc15e));sign.position.set(x,4.75,z+4.68);scene.add(sign)}
+function landmark(x,z,color,name){
+ const wall=mat(color),trim=mat(0xe9d8bd),frame=mat(0x394b54),awning=mat(0xc66e5e);
+ box(scene,x,2.75,z,11,5.5,9.5,wall);
+ box(scene,x,5.55,z,11.25,.25,9.7,trim,false);
+ box(scene,x,3.1,z+4.82,10.6,.18,.18,trim,false);
+ for(const side of [-1,1]){
+  box(scene,x+side*4.1,2.25,z+4.86,1.7,2.7,.12,storefrontGlass,false);
+  box(scene,x+side*4.1,2.25,z+4.95,.12,2.85,.13,frame,false);
+ }
+ box(scene,x,1.55,z+4.94,1.55,3.1,.16,frame,false);
+ box(scene,x,3.95,z+5.25,10,.22,1.0,awning,false);
+ box(scene,x,4.55,z+4.9,7.8,.9,.18,mat(0x173f51),false);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;
+ const c=canvas.getContext('2d');c.fillStyle='#173f51';c.fillRect(0,0,512,96);c.strokeStyle='#e8c68f';c.lineWidth=7;c.strokeRect(4,4,504,88);
+ c.fillStyle='#fff4dc';c.font='bold 48px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(name,256,50);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(7.5,.82),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));
+ sign.position.set(x,4.55,z+5.02);scene.add(sign);
+ for(const side of [-1,1])box(scene,x+side*4.75,2.7,z+4.92,.18,4.2,.22,trim,false);
+ box(scene,x,5.85,z,8.2,.22,6.6,trim,false);
+}
 landmark(-15,-45,0xd57b68,'MOTEL');landmark(45,-45,0x5b9b9b,'CAFE');landmark(45,45,0xd7b45d,'MARKET');
 
 // Hospital geral: campus próprio, torre moderna, urgências e estacionamento.
