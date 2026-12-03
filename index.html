@@ -43,12 +43,12 @@
  #phone-hint{display:none}
  #touch-controls{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:10;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
  .touch-pad,.touch-actions{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
- .touch-pad{display:grid;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px);gap:4px}
- .touch-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:32px;gap:4px;width:min(46vw,166px)}
+ .touch-pad{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:4px}
+ .touch-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:38px;gap:4px;width:min(48vw,188px)}
  #touch-controls button{min-width:0;width:100%;height:100%;padding:0;border:1px solid rgba(255,255,255,.25);border-radius:7px;background:rgba(5,14,21,.78);color:#fff;font:800 8px Inter;letter-spacing:.1px;backdrop-filter:blur(8px);touch-action:none;-webkit-tap-highlight-color:transparent}
  #touch-controls button:active,#touch-controls button.pressed{background:rgba(233,179,111,.92);color:#101923;border-color:#ffe0b5}
 }
-@media(max-width:380px){.touch-actions{width:44vw;grid-auto-rows:30px}.touch-pad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px)}}
+@media(max-width:380px){.touch-actions{width:48vw;grid-auto-rows:34px}.touch-pad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px)}}
 </style>
 </head>
 <body>
@@ -70,10 +70,10 @@
   <span></span><button type="button" data-key="s" aria-label="Recuar">▼</button><span></span>
  </div>
  <div class="touch-actions" aria-label="Ações">
-  <button type="button" data-action="e">E · ENTRAR</button><button type="button" data-action="f">F · MISSÃO</button><button type="button" data-key="shift">CORRER</button><button type="button" data-action="r">R · RESET</button>
-  <button type="button" data-action="v">V · CÂMARA</button><button type="button" data-action="m">M · MAPA</button><button type="button" data-action="p">P · TELEM.</button><button type="button" data-action="n">N · DIA</button>
-  <button type="button" data-action="g">G · GARAGEM</button><button type="button" data-action="c">C · PINTURA</button><button type="button" data-action="h">H · CASA</button><button type="button" data-action="j">J · TRABALHO</button>
-  <button type="button" data-action="k">K · GUARDAR</button><button type="button" data-action="l">L · LOCAIS</button>
+  <button type="button" data-action="e" title="Entrar ou sair do veículo" aria-label="Entrar ou sair do veículo">E</button><button type="button" data-action="f" title="Iniciar ou consultar missão" aria-label="Missão">F</button><button type="button" data-key="shift" title="Correr enquanto manténs premido" aria-label="Correr">RUN</button><button type="button" data-action="r" title="Reposicionar veículo" aria-label="Reposicionar">R</button>
+  <button type="button" data-action="v" title="Alternar câmara" aria-label="Câmara">CAM</button><button type="button" data-action="m" title="Ampliar ou reduzir mapa" aria-label="Mapa">MAP</button><button type="button" data-action="p" title="Abrir ou fechar telemóvel" aria-label="Telemóvel">TEL</button><button type="button" data-action="n" title="Alternar dia e noite" aria-label="Dia e noite">DIA</button>
+  <button type="button" data-action="g" title="Selecionar veículo na garagem" aria-label="Garagem">GAR</button><button type="button" data-action="c" title="Alterar pintura do veículo" aria-label="Pintura">TINT</button><button type="button" data-action="h" title="Entrar ou sair do apartamento" aria-label="Apartamento">CASA</button><button type="button" data-action="j" title="Iniciar trabalho extra" aria-label="Trabalho extra">JOB</button>
+  <button type="button" data-action="k" title="Guardar veículo na garagem" aria-label="Guardar veículo">SAVE</button><button type="button" data-action="l" title="Abrir ou fechar locais importantes" aria-label="Locais">LOC</button>
  </div>
 </div>
 <div id="toast"></div>
