@@ -49,11 +49,18 @@
  #touch-controls button:active,#touch-controls button.pressed{background:rgba(233,179,111,.92);color:#101923;border-color:#ffe0b5}
 }
 @media(max-width:380px){.touch-actions{width:48vw;grid-auto-rows:34px}.touch-pad{grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px)}}
+#quality-toggle{margin-top:7px;padding:5px 8px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(5,14,21,.68);color:#e8c18e;font:700 8px Inter;letter-spacing:1px;cursor:pointer}
+#quality-panel{display:none;margin-top:5px;width:210px;padding:10px;background:rgba(5,14,21,.94);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);box-shadow:0 8px 24px #0005}
+#quality-panel.open{display:block}
+#quality-panel label{display:block;margin-bottom:7px;color:#aebfc7;font-size:8px;letter-spacing:1px}
+#quality-select{width:100%;margin-top:5px;padding:7px;border:1px solid #ffffff30;border-radius:3px;background:#102330;color:#fff;font:600 10px Inter}
+#performance-stats{margin:8px 0 0;color:#d4dfe4;font:8px/1.5 Inter;letter-spacing:.3px}
+@media(max-width:760px){#quality-toggle{margin-top:4px;padding:4px 7px;font-size:7px}#quality-panel{width:190px;padding:8px}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas><div id="vignette"></div>
-<div id="top"><div class="logo">VICE CITY <span>STORIES</span></div><div id="district">SUNSET DISTRICT · 1986</div></div>
+<div id="top"><div class="logo">VICE CITY <span>STORIES</span></div><div id="district">SUNSET DISTRICT · 1986</div><button id="quality-toggle" type="button" aria-expanded="false">GRÁFICOS · AUTO</button><div id="quality-panel"><label for="quality-select">QUALIDADE GRÁFICA</label><select id="quality-select"><option value="auto">Automático</option><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select><p id="performance-stats">A medir desempenho…</p></div></div>
 <div id="mission"><div class="eyebrow" id="missionType">MISSÃO · 01</div><h2 id="missionTitle">PRIMEIRO DIA NA CIDADE</h2><p id="missionDesc">Entra no teu carro e prepara-te para a primeira tarefa.</p><div id="objective">Encontra o carro junto à praça</div></div>
 <div id="stats"><div class="stat"><small>SALDO</small><strong id="money">€ 250</strong></div><div class="stat"><small>MISSÕES</small><strong id="discoveries">0 / 3</strong></div></div>
 <div id="player-hud"><div class="hud-head"><span>ESTADO DO JOGADOR</span><span id="player-state">A PÉ</span></div><div class="meter"><span>VIDA</span><div><i id="health-bar"></i></div><b id="health-value">100</b></div><div class="meter"><span>COLETE</span><div><i id="armor-bar"></i></div><b id="armor-value">50</b></div><div class="meter"><span>RESISTÊNCIA</span><div><i id="stamina-bar"></i></div><b id="stamina-value">100</b></div><div class="wanted"><span>PROCURADO</span><strong id="wanted-stars">☆☆☆☆☆</strong></div></div>
@@ -62,7 +69,7 @@
 <div id="gps-label"><span>GPS</span><b id="gps-distance">SEM DESTINO</b></div>
 <div id="mapwrap"><div id="map-title"><span>MAPA</span><b id="map-area">SUNSET DISTRICT</b></div><canvas id="map" width="300" height="300"></canvas></div>
 <div id="locations"><h3>LOCAIS IMPORTANTES</h3><p>🏠 <b>APARTAMENTO</b><small>East Bay · coordenadas 135, 123 · tecla H à entrada</small></p><p>🚗 <b>GARAGEM</b><small>Sunset District · coordenadas 15, 23 · tecla G nas proximidades</small></p><small>L para fechar · M para ampliar o mapa</small></div>
-<div id="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER / CONDUZIR<br><kbd>SHIFT</kbd> CORRER &nbsp; <kbd>E</kbd> ENTRAR / SAIR<br><kbd>R</kbd> REPOSICIONAR &nbsp; <kbd>F</kbd> MISSÃO<br><kbd>V</kbd> CÂMARA &nbsp; <kbd>M</kbd> MAPA &nbsp; <kbd>P</kbd> TELEMÓVEL &nbsp; <kbd>N</kbd> DIA/NOITE &nbsp; <kbd>G</kbd> GARAGEM &nbsp; <kbd>C</kbd> PINTURA<br><kbd>H</kbd> APARTAMENTO &nbsp; <kbd>J</kbd> TRABALHO EXTRA<br><kbd>K</kbd> GUARDAR VEÍCULO &nbsp; <kbd>O</kbd> CARREGAR VEÍCULO &nbsp; <kbd>L</kbd> LOCAIS</div>
+<div id="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER / CONDUZIR<br><kbd>SHIFT</kbd> CORRER &nbsp; <kbd>E</kbd> ENTRAR / SAIR<br><kbd>R</kbd> REPOSICIONAR &nbsp; <kbd>F</kbd> MISSÃO<br><kbd>V</kbd> CÂMARA &nbsp; <kbd>M</kbd> MAPA &nbsp; <kbd>P</kbd> TELEMÓVEL &nbsp; <kbd>N</kbd> DIA/NOITE &nbsp; <kbd>G</kbd> GARAGEM &nbsp; <kbd>C</kbd> PINTURA<br><kbd>H</kbd> APARTAMENTO &nbsp; <kbd>J</kbd> TRABALHO EXTRA<br><kbd>K</kbd> GUARDAR VEÍCULO &nbsp; <kbd>O</kbd> CARREGAR VEÍCULO &nbsp; <kbd>L</kbd> LOCAIS &nbsp; <kbd>Q</kbd> GRÁFICOS</div>
 <div id="touch-controls" aria-label="Controlos táteis">
  <div class="touch-pad" aria-label="Movimento">
   <span></span><button type="button" data-key="w" aria-label="Avançar">▲</button><span></span>
@@ -77,12 +84,12 @@
  </div>
 </div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 11.0 · STABILITY UPDATE</p></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 12.0 · PERFORMANCE UPDATE</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const canvas=document.querySelector('#game');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa99f);scene.fog=new THREE.FogExp2(0x9aa99f,.00135);
 // V10.0 — céu atmosférico com gradiente, horizonte quente e brilho solar.
 const skyUniforms={sunDirection:{value:new THREE.Vector3(-.45,.72,.35).normalize()}};
@@ -90,10 +97,79 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(490,32,18),new THREE.ShaderMat
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,600);
 const hemi=new THREE.HemisphereLight(0xc5e6ff,0x45515a,1.8);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffd3a1,3.2);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-130;sun.shadow.camera.right=130;sun.shadow.camera.top=130;sun.shadow.camera.bottom=-130;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
-const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const qualityLevels=[
+ {name:'BAIXA',dpr:1,shadowSize:0},
+ {name:'MÉDIA',dpr:1.25,shadowSize:1024},
+ {name:'ALTA',dpr:1.65,shadowSize:2048}
+];
+function detectAutoQuality(){
+ const cores=navigator.hardwareConcurrency||4,memory=navigator.deviceMemory||4,mobile=innerWidth<=760;
+ if(mobile)return cores>=8&&memory>=6?1:0;
+ if(cores>=8&&memory>=6)return 2;
+ if(cores>=6&&memory>=4)return 1;
+ return 0;
+}
+let qualityMode='auto',autoQualityTier=detectAutoQuality(),activeQualityTier=autoQualityTier;
+try{
+ const savedMode=localStorage.getItem('viceCityGraphicsMode');
+ if(['auto','high','medium','low'].includes(savedMode))qualityMode=savedMode;
+}catch(e){}
+if(qualityMode==='high')activeQualityTier=2;
+if(qualityMode==='medium')activeQualityTier=1;
+if(qualityMode==='low')activeQualityTier=0;
+function applyQuality(tier){
+ const level=qualityLevels[tier];activeQualityTier=tier;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,level.dpr));
+ renderer.setSize(innerWidth,innerHeight);
+ const shadows=level.shadowSize>0;
+ if(renderer.shadowMap.enabled!==shadows||sun.castShadow!==shadows){
+  renderer.shadowMap.enabled=shadows;sun.castShadow=shadows;
+ }
+ if(level.shadowSize>0&&sun.shadow.mapSize.width!==level.shadowSize){
+  if(sun.shadow.map)sun.shadow.map.dispose();
+  sun.shadow.map=null;sun.shadow.mapSize.set(level.shadowSize,level.shadowSize);
+  sun.shadow.camera.updateProjectionMatrix();sun.shadow.needsUpdate=true;
+ }
+ renderer.shadowMap.needsUpdate=true;
+ updateQualityLabel();
+}
+const qualityToggle=document.querySelector('#quality-toggle');
+const qualityPanel=document.querySelector('#quality-panel');
+const qualitySelect=document.querySelector('#quality-select');
+const performanceStats=document.querySelector('#performance-stats');
+function updateQualityLabel(){
+ const mode=qualityMode==='auto'?'AUTO':qualityMode==='high'?'ALTA':qualityMode==='medium'?'MÉDIA':'BAIXA';
+ qualityToggle.textContent='GRÁFICOS · '+mode+(qualityMode==='auto'?' · '+qualityLevels[activeQualityTier].name:'');
+ qualitySelect.value=qualityMode;
+}
+function toggleQualityPanel(){
+ const open=qualityPanel.classList.toggle('open');
+ qualityToggle.setAttribute('aria-expanded',String(open));
+}
+qualityToggle.addEventListener('click',toggleQualityPanel);
+qualitySelect.addEventListener('change',()=>{
+ qualityMode=qualitySelect.value;
+ try{localStorage.setItem('viceCityGraphicsMode',qualityMode)}catch(e){}
+ autoQualityTier=detectAutoQuality();
+ applyQuality(qualityMode==='high'?2:qualityMode==='medium'?1:qualityMode==='low'?0:autoQualityTier);
+ toast('GRÁFICOS · '+qualityLevels[activeQualityTier].name);
+});
+applyQuality(activeQualityTier);
+const mat=(c,r=.85,m=0)=>{
+ const key=[Number(c),r,m].join('|');
+ if(!materialCache.has(key))materialCache.set(key,new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}));
+ return materialCache.get(key);
+};
 const asphalt=mat(0x303a43),sidewalk=mat(0xa6a69a),sand=mat(0xc9ad83),white=mat(0xf2eee0),glass=new THREE.MeshStandardMaterial({color:0x78aebb,roughness:.25,metalness:.25}),palmMat=mat(0x526c4a),trunkMat=mat(0x806044),yellow=mat(0xffc15e),blue=mat(0x237f9d),dark=mat(0x17232d),pink=mat(0xd97e83),green=mat(0x477b65);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x9caa91));ground.rotation.x=-Math.PI/2;ground.position.y=-.2;ground.receiveShadow=true;scene.add(ground);
-function box(parent,x,y,z,w,h,d,material,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
+const boxGeometryCache=new Map();
+function getBoxGeometry(w,h,d){
+ const key=[w,h,d].join('|');
+ let geometry=boxGeometryCache.get(key);
+ if(!geometry){geometry=new THREE.BoxGeometry(w,h,d);boxGeometryCache.set(key,geometry)}
+ return geometry;
+}
+function box(parent,x,y,z,w,h,d,material,shadow=true){const o=new THREE.Mesh(getBoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
 const roadGroup=new THREE.Group();scene.add(roadGroup);
 const roadLines=[];for(let n=-5;n<=5;n++)roadLines.push(n*30);
 // Sem cortes na grelha principal: os recintos ficam fora dela e recebem acessos próprios.
@@ -109,6 +185,12 @@ addHorizontalRoad(103,-230,-150);addHorizontalRoad(-60,-230,-150);addVerticalRoa
 const buildingColliders=[];
 let seed=27;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
 const buildingMats=[mat(0xe5c9a6),mat(0xd6a98e),mat(0xc5d2cb),mat(0xe9d9b9),mat(0xb6c7c5),mat(0xd8b8c2),mat(0xaaaeb1)];
+const facadeInstances={windows:[],sills:[],lintels:[]},facadeDummy=new THREE.Object3D();
+const facadeSillMaterial=mat(0x858b89),facadeLintelMaterial=mat(0xe5ded0);
+function queueFacadeInstance(list,x,y,z){
+ facadeDummy.position.set(x,y,z);facadeDummy.rotation.set(0,0,0);facadeDummy.scale.set(1,1,1);
+ facadeDummy.updateMatrix();list.push(facadeDummy.matrix.clone());
+}
 for(let ix=-5;ix<=4;ix++)for(let iz=-5;iz<=4;iz++){
  const cx=ix*30+15,cz=iz*30+15;if(cz<-158)continue;
  if([[-15,-45],[45,-45],[45,45],[105,-165],[135,135]].some(([x,z])=>cx===x&&cz===z))continue;
@@ -123,9 +205,10 @@ for(let ix=-5;ix<=4;ix++)for(let iz=-5;iz<=4;iz++){
  box(scene,bx,h/2,bz,w,h,d,bm);
  box(scene,bx,h+.18,bz,w*.78,.36,d*.78,mat(0x737b7b));
  for(let yy=2.4;yy<h-1;yy+=2.8)for(let xx=-w/2+1;xx<w/2-.4;xx+=1.8){
-  box(scene,bx+xx,yy,bz+d/2+.025,1,.95,.06,glass,false);box(scene,bx+xx,yy,bz-d/2-.025,1,.95,.06,glass,false);
-  box(scene,bx+xx,yy-.53,bz+d/2+.07,1.12,.07,.13,mat(0x858b89),false);
-  box(scene,bx+xx,yy+.51,bz+d/2+.065,1.08,.055,.1,mat(0xe5ded0),false);
+  queueFacadeInstance(facadeInstances.windows,bx+xx,yy,bz+d/2+.025);
+  queueFacadeInstance(facadeInstances.windows,bx+xx,yy,bz-d/2-.025);
+  queueFacadeInstance(facadeInstances.sills,bx+xx,yy-.53,bz+d/2+.07);
+  queueFacadeInstance(facadeInstances.lintels,bx+xx,yy+.51,bz+d/2+.065);
  }
  const trim=mat(0xeee2cf,.72),shadowTrim=mat(0x777f80,.82);
  for(const side of [-1,1]){
@@ -139,6 +222,16 @@ for(let ix=-5;ix<=4;ix++)for(let iz=-5;iz<=4;iz++){
  if(rand()>.42)for(const side of [-1,1])box(scene,bx+w*.28,.95,bz+side*(d/2+.22),.72,.34,.34,mat(0x9da7a6),false);
  buildingColliders.push({minX:bx-w/2-.25,maxX:bx+w/2+.25,minZ:bz-d/2-.25,maxZ:bz+d/2+.25});
 }
+function addFacadeBatch(matrices,geometry,material){
+ if(!matrices.length)return;
+ const batch=new THREE.InstancedMesh(geometry,material,matrices.length);
+ batch.castShadow=false;batch.receiveShadow=true;
+ matrices.forEach((matrix,index)=>batch.setMatrixAt(index,matrix));
+ batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();scene.add(batch);
+}
+addFacadeBatch(facadeInstances.windows,getBoxGeometry(1,.95,.06),glass);
+addFacadeBatch(facadeInstances.sills,getBoxGeometry(1.12,.07,.13),facadeSillMaterial);
+addFacadeBatch(facadeInstances.lintels,getBoxGeometry(1.08,.055,.1),facadeLintelMaterial);
 // V7.0 — concessionário/garagem no quarteirão central livre.
 const garageGroup=new THREE.Group();scene.add(garageGroup);
 box(garageGroup,15,.08,14,19,.16,14,mat(0x555e62),false);
@@ -196,7 +289,12 @@ const waterUniforms={uTime:{value:0}};const waterMaterial=new THREE.MeshStandard
 waterMaterial.onBeforeCompile=shader=>{shader.uniforms.uTime=waterUniforms.uTime;shader.vertexShader='uniform float uTime;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.z += sin(position.x*0.055+uTime*0.8)*0.22 + cos(position.y*0.08+uTime*0.65)*0.13;');shader.fragmentShader='uniform float uTime;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat shimmer=0.96+0.04*sin(vViewPosition.x*1.7+uTime*1.8)*sin(vViewPosition.y*2.2-uTime); diffuseColor.rgb*=shimmer;');};
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(600,130,120,32),waterMaterial);sea.rotation.x=-Math.PI/2;sea.position.set(0,-.24,-225);sea.receiveShadow=true;scene.add(sea);
 box(scene,0,-.015,-158,340,.2,9,sand,false);
-function palm(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const t=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.3*s,5*s,7),trunkMat);t.position.y=2.5*s;t.castShadow=true;g.add(t);for(let k=0;k<7;k++){const a=k*Math.PI*2/7;const leaf=new THREE.Mesh(new THREE.BoxGeometry(.45*s,.12*s,3.7*s),palmMat);leaf.position.set(Math.sin(a)*1.5*s,5*s,Math.cos(a)*1.5*s);leaf.rotation.y=a;leaf.rotation.x=-.3;leaf.castShadow=true;g.add(leaf)}}
+const palmTrunkGeometry=new THREE.CylinderGeometry(.18,.3,5,7),palmLeafGeometry=new THREE.BoxGeometry(.45,.12,3.7);
+function palm(x,z,s=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
+ const t=new THREE.Mesh(palmTrunkGeometry,trunkMat);t.position.y=2.5;t.castShadow=true;g.add(t);
+ for(let k=0;k<7;k++){const a=k*Math.PI*2/7,leaf=new THREE.Mesh(palmLeafGeometry,palmMat);leaf.position.set(Math.sin(a)*1.5,5,Math.cos(a)*1.5);leaf.rotation.y=a;leaf.rotation.x=-.3;leaf.castShadow=true;g.add(leaf)}
+}
 for(let x=-150;x<=150;x+=14){palm(x,-150,.9);palm(x,-165,.75)}
 // Distinct landmark buildings and signs.
 function landmark(x,z,color,name){box(scene,x,2.5,z,10,5,9,mat(color));box(scene,x,4.7,z+4.58,7,.65,.12,white,false);const sign=new THREE.Mesh(new THREE.BoxGeometry(5,.35,.08),mat(0xffc15e));sign.position.set(x,4.75,z+4.68);scene.add(sign)}
@@ -291,17 +389,18 @@ const player=new THREE.Group();scene.add(player);box(player,0,1.05,0,.75,1.05,.4
 // V10.1 — carroçaria detalhada, cromados, grelha, faróis e jantes.
 const chrome=mat(0xb7c2c5,.24,.82),rubber=mat(0x171b1e,.94),rim=mat(0xc4c9c8,.28,.72);
 const headlamp=new THREE.MeshStandardMaterial({color:0xfff1cf,emissive:0xffd58a,emissiveIntensity:.32,roughness:.22});
+const carWheelGeometry=new THREE.CylinderGeometry(.38,.38,.22,20),carHubGeometry=new THREE.CylinderGeometry(.22,.22,.235,16),carCapGeometry=new THREE.CylinderGeometry(.075,.075,.245,12);
 function makeCar(color=0xe8a64f){
- const g=new THREE.Group(),body=mat(color,.31,.38);
+ const g=new THREE.Group(),body=mat(color,.31,.38).clone();
  box(g,0,.55,0,2.2,.65,4.2,body);box(g,0,1.05,-.15,1.8,.7,2.15,new THREE.MeshPhysicalMaterial({color:0x35515d,roughness:.16,metalness:.28,transparent:true,opacity:.88,clearcoat:.9,clearcoatRoughness:.12}));
  box(g,0,1.08,1.0,1.66,.56,.035,glass,false);box(g,0,1.08,-1.27,1.66,.56,.035,glass,false);
  for(const x of [-.91,.91]){box(g,x,1.05,-.15,.045,.66,2.12,chrome,false);box(g,x,.68,-.15,.035,.08,2.45,chrome,false);box(g,x,.76,1.05,.2,.12,.22,chrome,false)}
  box(g,0,.29,2.12,2.08,.16,.16,chrome,false);box(g,0,.53,2.115,.9,.22,.045,dark,false);box(g,0,.31,-2.12,2.08,.16,.16,chrome,false);
  for(const x of [-.78,.78]){box(g,x,.67,2.13,.34,.2,.07,headlamp,false);box(g,x,.65,-2.13,.3,.18,.07,pink,false);box(g,x,.43,2.14,.28,.06,.045,chrome,false)}
  for(const x of [-1,1])for(const z of [-1.35,1.35]){
-  const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,20),rubber);w.rotation.z=Math.PI/2;w.position.set(x*1.08,.38,z);g.add(w);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.235,16),rim);hub.rotation.z=Math.PI/2;hub.position.set(x*1.08,.38,z);g.add(hub);
-  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.245,12),chrome);cap.rotation.z=Math.PI/2;cap.position.set(x*1.08,.38,z);g.add(cap);
+  const w=new THREE.Mesh(carWheelGeometry,rubber);w.rotation.z=Math.PI/2;w.position.set(x*1.08,.38,z);g.add(w);
+  const hub=new THREE.Mesh(carHubGeometry,rim);hub.rotation.z=Math.PI/2;hub.position.set(x*1.08,.38,z);g.add(hub);
+  const cap=new THREE.Mesh(carCapGeometry,chrome);cap.rotation.z=Math.PI/2;cap.position.set(x*1.08,.38,z);g.add(cap);
  }
  for(const x of [-1.115,1.115]){box(g,x,.43,0,.035,.09,2.35,chrome,false);box(g,x,.77,-.25,.045,.045,.24,chrome,false)}
  return g
@@ -323,10 +422,10 @@ function addTrafficCar(axis,lane,position,direction,colorIndex,speed){
 }
 for(let i=0;i<12;i++){const road=roadLines[(i%7)+2],dir=i%2?1:-1;if(i%2===0)addTrafficCar('x',road+(i%4<2?-3.1:3.1),-150+((i*47)%300),dir,i,5.5+(i%4)*1.15);else addTrafficCar('z',road+(i%4<2?-3.1:3.1),-150+((i*53)%300),dir,i,5+(i%3)*1.25)}
 // Peões simples a circular nos passeios.
-const pedestrians=[],skinMats=[mat(0xb87959),mat(0xd49a76),mat(0x8e624e),mat(0xe0b18b)],clothes=[mat(0x315c78),mat(0x9b514c),mat(0x47745f),mat(0xc1a05b),mat(0x5b526e)];
+const pedestrians=[],pedestrianHeadGeometry=new THREE.SphereGeometry(.19,10,8),skinMats=[mat(0xb87959),mat(0xd49a76),mat(0x8e624e),mat(0xe0b18b)],clothes=[mat(0x315c78),mat(0x9b514c),mat(0x47745f),mat(0xc1a05b),mat(0x5b526e)];
 function addPedestrian(x,z,axis,dir,index){
  const g=new THREE.Group(),shirt=clothes[index%clothes.length],skin=skinMats[index%skinMats.length];
- box(g,0,1.02,0,.48,.8,.3,shirt,false);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),skin);head.position.y=1.58;g.add(head);
+ box(g,0,1.02,0,.48,.8,.3,shirt,false);const head=new THREE.Mesh(pedestrianHeadGeometry,skin);head.position.y=1.58;g.add(head);
  box(g,-.13,.38,0,.16,.65,.18,dark,false);box(g,.13,.38,0,.16,.65,.18,dark,false);
  g.position.set(x,0,z);scene.add(g);pedestrians.push({mesh:g,axis,dir,speed:.65+(index%3)*.18,origin:axis==='x'?x:z,range:5+(index%4),phase:index});
 }
@@ -343,11 +442,11 @@ function addStreetLamp(x,z){
 }
 for(const z of [-120,-60,0,60,120])for(const x of [-120,-60,0,60,120])if((x+z)%120===0)addStreetLamp(x+7,z+7);
 // Semáforos com alternância de sinais.
-const signals=[];
+const signals=[],trafficLensGeometry=new THREE.SphereGeometry(.14,10,8);
 function addTrafficSignal(x,z,orientation=0){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=orientation;scene.add(g);
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,4.1,7),mat(0x39434a));pole.position.set(0,2.05,0);g.add(pole);box(g,0,4.25,0,.55,1.25,.42,dark,false);
- const lenses=[0xff3d36,0xffc34e,0x42d77a].map((c,i)=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.15});const o=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),m);o.position.set(0,4.62-i*.37,.23);g.add(o);return m});signals.push(lenses);
+ const lenses=[0xff3d36,0xffc34e,0x42d77a].map((c,i)=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.15});const o=new THREE.Mesh(trafficLensGeometry,m);o.position.set(0,4.62-i*.37,.23);g.add(o);return m});signals.push(lenses);
 }
 for(const [x,z] of [[-60,-60],[0,-60],[60,-60],[-60,0],[0,0],[60,0],[-60,60],[0,60],[60,60]])addTrafficSignal(x+5,z+5,(x+z)%120===0?0:Math.PI/2);
 let nightMode=false,cityClock=0;
@@ -370,7 +469,7 @@ const rings=[];checkpoints.forEach(p=>{const ring=new THREE.Mesh(new THREE.Torus
 let checkpointIndex=0,gameStarted=false,missionStarted=false,missionDone=false,inCar=false,activeCar=car,carSpeed=0,heading=0,toastTimer,cameraMode='third',mapExpanded=false,stamina=100,phoneOpen=false,health=100,armor=50;
 const keys={};
 const pressedActions={
- e:toggleCar,f:startMission,h:toggleHome,j:startSideJob,k:saveVehicle,o:loadVehicle,l:()=>document.querySelector('#locations').classList.toggle('open'),
+ e:toggleCar,f:startMission,h:toggleHome,j:startSideJob,k:saveVehicle,o:loadVehicle,l:()=>document.querySelector('#locations').classList.toggle('open'),q:toggleQualityPanel,
  r:resetPosition,v:toggleCamera,m:toggleMap,p:togglePhone,n:toggleNight,g:useGarage,c:paintVehicle
 };
 addEventListener('keydown',e=>{
@@ -540,7 +639,23 @@ function drawMap(){
  ctx.fillStyle='#fff';ctx.strokeStyle='#0b1720';ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(mx+fx*12,my+fy*12);ctx.lineTo(mx-fx*8+px*6,my-fy*8+py*6);ctx.lineTo(mx-fx*4,my-fy*4);ctx.lineTo(mx-fx*8-px*6,my-fy*8-py*6);ctx.closePath();ctx.fill();ctx.stroke();
 }
-let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;updateLivingCity(dt);
+let last=performance.now(),mapRefreshTimer=0,gpsRefreshTimer=0;
+let performanceFrames=0,performanceWindowStart=performance.now(),slowAutoWindows=0,fastAutoWindows=0;
+function updatePerformance(now){
+ performanceFrames++;
+ const elapsed=now-performanceWindowStart;
+ if(elapsed<1000)return;
+ const fps=Math.round(performanceFrames*1000/elapsed);performanceFrames=0;performanceWindowStart=now;
+ performanceStats.textContent='FPS '+fps+' · DRAW '+renderer.info.render.calls+' · GEO '+renderer.info.memory.geometries;
+ if(qualityMode==='auto'){
+  if(fps<34){slowAutoWindows++;fastAutoWindows=0}
+  else if(fps>55){fastAutoWindows++;slowAutoWindows=0}
+  else{slowAutoWindows=0;fastAutoWindows=0}
+  if(slowAutoWindows>=2&&activeQualityTier>0){autoQualityTier=activeQualityTier-1;slowAutoWindows=0;applyQuality(autoQualityTier)}
+  else if(fastAutoWindows>=5&&activeQualityTier<2){autoQualityTier=activeQualityTier+1;fastAutoWindows=0;applyQuality(autoQualityTier)}
+ }
+}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;updateLivingCity(dt);
 let forward=(keys.w?1:0)-(keys.s?1:0),turn=(keys.a?1:0)-(keys.d?1:0);if(!inCar){if(keys.shift&&forward>0)stamina=Math.max(0,stamina-dt*22);else stamina=Math.min(100,stamina+dt*13)}
 if(inCar){
  carSpeed+=forward*dt*16;carSpeed*=Math.pow(.982,dt*60);carSpeed=THREE.MathUtils.clamp(carSpeed,-9,22);
@@ -562,10 +677,18 @@ if(missionStarted&&!missionDone&&checkpointIndex<missions.length&&actor.position
  else{updateObjective();toast('MISSÃO CONCLUÍDA · +€'+reward+' | PRÓXIMA: '+missions[checkpointIndex].title);}
 }
 if(cameraMode==='first'){const eyeY=inCar?1.35:1.68;const eyeOffset=inCar?.45:0;const eye=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*eyeOffset,eyeY,actor.position.z+Math.cos(actor.rotation.y)*eyeOffset);const look=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*24,eyeY,actor.position.z+Math.cos(actor.rotation.y)*24);camera.position.lerp(eye,1-Math.pow(.00001,dt));camera.lookAt(look)}else{const desired=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*-11,8,actor.position.z+Math.cos(actor.rotation.y)*-11);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.position.x,1.2,actor.position.z)}
-const target=missionStarted&&!missionDone?missions[checkpointIndex].point:null;const dist=target?routeLength(getRoadRoute(actor.position,target)):0;document.querySelector('#gps-distance').textContent=target?dist+' M · '+missions[checkpointIndex].target.toUpperCase():'SEM DESTINO';
+gpsRefreshTimer+=dt;
+if(gpsRefreshTimer>=.2){
+ const target=missionStarted&&!missionDone?missions[checkpointIndex].point:null;
+ const dist=target?routeLength(getRoadRoute(actor.position,target)):0;
+ document.querySelector('#gps-distance').textContent=target?dist+' M · '+missions[checkpointIndex].target.toUpperCase():'SEM DESTINO';
+ gpsRefreshTimer=0;
+}
 const staminaPct=Math.round(stamina);document.querySelector('#stamina-bar').style.width=staminaPct+'%';document.querySelector('#stamina-value').textContent=staminaPct;document.querySelector('#health-bar').style.width=health+'%';document.querySelector('#health-value').textContent=health;document.querySelector('#armor-bar').style.width=armor+'%';document.querySelector('#armor-value').textContent=armor;
-const area=insideHome?'APARTAMENTO':actor.position.z < -120?'OCEANFRONT':actor.position.x < -60?'WESTSIDE':actor.position.x > 60?'EAST BAY':actor.position.z > 60?'SOUTH DOWNTOWN':'SUNSET DISTRICT';document.querySelector('#map-area').textContent=area;document.querySelector('#district').textContent=area+' · VICE CITY · 1986';drawMap();renderer.render(scene,camera)}
+const area=insideHome?'APARTAMENTO':actor.position.z < -120?'OCEANFRONT':actor.position.x < -60?'WESTSIDE':actor.position.x > 60?'EAST BAY':actor.position.z > 60?'SOUTH DOWNTOWN':'SUNSET DISTRICT';document.querySelector('#map-area').textContent=area;document.querySelector('#district').textContent=area+' · VICE CITY · 1986';
+mapRefreshTimer+=dt;if(mapRefreshTimer>=.1){drawMap();mapRefreshTimer=0}
+renderer.render(scene,camera);updatePerformance(now)}
 requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyQuality(activeQualityTier);if(qualityMode==='auto'){autoQualityTier=detectAutoQuality();applyQuality(autoQualityTier)}});
 </script>
 </body></html>
