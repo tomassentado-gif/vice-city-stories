@@ -489,7 +489,7 @@ function roadLotClearance(axis,coordinate){
 }
 const facadeInstances={
  windows:[],officeWindows:[],sills:[],lintels:[],balconyDecks:[],balconyRails:[],
- decoFins:[],decoBands:[],shopWindows:[],shopAwnings:[],shopColumns:[],roofUnits:[],roofTrim:[]
+ decoFins:[],decoBands:[],shopWindows:[],shopAwnings:[],coastalAwnings:[],marinaAwnings:[],shopColumns:[],roofUnits:[],roofTrim:[]
 };
 const facadeDummy=new THREE.Object3D();
 function queueFacadeInstance(list,x,y,z,sx=1,sy=1,sz=1,rotationY=0){
@@ -562,8 +562,8 @@ function addBuildingWindows(bx,bz,w,d,h,style,profile){
   const sideCols=Math.max(2,Math.floor(d/2.25));
   for(let col=0;col<sideCols;col++){
    const z=-d/2+(col+.5)*d/sideCols,ww=Math.min(1.02,d/sideCols*.68);
-   queueFacadeInstance(windowList,bx+w/2+.045,y,bz+z,.065,1.18,ww,Math.PI/2);
-   queueFacadeInstance(windowList,bx-w/2-.045,y,bz+z,.065,1.18,ww,Math.PI/2);
+   queueFacadeInstance(windowList,bx+w/2+.045,y,bz+z,ww,1.18,1,Math.PI/2);
+   queueFacadeInstance(windowList,bx-w/2-.045,y,bz+z,ww,1.18,1,Math.PI/2);
   }
  }
  if(shop){
@@ -597,7 +597,6 @@ function addArtDecoDetails(bx,bz,w,d,h){
  box(scene,bx,h+1.45,bz,w*.72,1.45,d*.72,mat(0xe6c9ac),false);
  box(scene,bx,h+2.35,bz,w*.48,.45,d*.5,roofTrimMaterial,false);
  box(scene,bx,h+3.1,bz,w*.2,1.05,d*.22,mat(0xd19a81),false);
- addResidentialBalconies(bx,bz,w,d,h,'artDecoHotel');
 }
 function addOfficeCrown(bx,bz,w,d,h){
  box(scene,bx,h+.9,bz,w*.8,1.8,d*.8,mat(0x627b84),false);
@@ -618,19 +617,20 @@ function addResidentialRoof(bx,bz,w,d,h,style){
 }
 function addShopfront(bx,bz,w,d,h,block,index){
  const label=getStoreLabel(block,index);
- const awningColor=block.districtId==='oceanfront'?0xc66f67:block.districtId==='marina'?0x497e8b:0xc17957;
- queueFacadeInstance(facadeInstances.shopAwnings,bx,3.05,bz+d/2+.42,w*.78,.18,.9);
+ const awningList=block.districtId==='oceanfront'?facadeInstances.coastalAwnings:block.districtId==='marina'?facadeInstances.marinaAwnings:facadeInstances.shopAwnings;
+ queueFacadeInstance(awningList,bx,3.05,bz+d/2+.42,w*.78,.18,.9);
  addFacadeSign(label,bx,4.35,bz+d/2+.15,Math.min(w*.82,7),block.districtId==='oceanfront'?'#9c514b':block.districtId==='marina'?'#315a6a':'#17475b');
  for(const x of [-w*.4,w*.4])queueFacadeInstance(facadeInstances.shopColumns,bx+x,1.65,bz+d/2+.12,.2,3.1,.22);
- return awningColor;
 }
 function buildArchitecturalBlock(block,index){
  const style=chooseArchitecture(block),profile=architectureProfiles[style]||architectureProfiles.civicMidrise;
  const bx=block.x+(rand()-.5)*.24,bz=block.z+(rand()-.5)*.24;
  const availableW=roadLotClearance('x',block.x)-.9,availableD=roadLotClearance('z',block.z)-.9;
- const maxW=Math.max(profile.minW,Math.min(profile.maxW,availableW));
- const maxD=Math.max(profile.minD,Math.min(profile.maxD,availableD));
- const w=profile.minW+rand()*(maxW-profile.minW),d=profile.minD+rand()*(maxD-profile.minD);
+ const fitMinW=Math.min(profile.minW,Math.max(6.4,availableW));
+ const fitMinD=Math.min(profile.minD,Math.max(6.4,availableD));
+ const maxW=Math.max(fitMinW,Math.min(profile.maxW,availableW));
+ const maxD=Math.max(fitMinD,Math.min(profile.maxD,availableD));
+ const w=fitMinW+rand()*(maxW-fitMinW),d=fitMinD+rand()*(maxD-fitMinD);
  const h=profile.minH+rand()*(profile.maxH-profile.minH);
  const palette=block.district.palette,bm=mat(palette[Math.floor(rand()*palette.length)]);
  const baseTrim=mat(0xe9dfcd,.72),capMat=mat(0x737b7b);
@@ -684,6 +684,8 @@ addFacadeBatch(facadeInstances.balconyRails,getBoxGeometry(1,1,1),balconyRailMat
 addFacadeBatch(facadeInstances.decoFins,getBoxGeometry(1,1,1),decoTrimMaterial);
 addFacadeBatch(facadeInstances.decoBands,getBoxGeometry(1,1,1),decoBandMaterial);
 addFacadeBatch(facadeInstances.shopAwnings,getBoxGeometry(1,1,1),awningMaterial);
+addFacadeBatch(facadeInstances.coastalAwnings,getBoxGeometry(1,1,1),mat(0xc66f67));
+addFacadeBatch(facadeInstances.marinaAwnings,getBoxGeometry(1,1,1),mat(0x497e8b));
 addFacadeBatch(facadeInstances.shopColumns,getBoxGeometry(1,1,1),shopColumnMaterial);
 addFacadeBatch(facadeInstances.roofUnits,getBoxGeometry(1,1,1),roofUnitMaterial);
 addFacadeBatch(facadeInstances.roofTrim,getBoxGeometry(1,1,1),roofTrimMaterial);
@@ -758,7 +760,7 @@ function landmark(x,z,color,name){
  box(scene,x,5.55,z,11.25,.25,9.7,trim,false);
  box(scene,x,3.1,z+4.82,10.6,.18,.18,trim,false);
  for(const side of [-1,1]){
-  box(scene,x+side*4.1,2.25,z+4.86,1.7,2.7,.12,storefrontGlass,false);
+  box(scene,x+side*4.1,2.25,z+4.86,1.7,2.7,.12,glass,false);
   box(scene,x+side*4.1,2.25,z+4.95,.12,2.85,.13,frame,false);
  }
  box(scene,x,1.55,z+4.94,1.55,3.1,.16,frame,false);
