@@ -19,6 +19,7 @@
 
 /* HUD 4.0 — minimal, contextual and transparent. */
 .logo{font:800 19px Inter;letter-spacing:2.5px}.logo span{color:#f2b66f}
+#touch-controls{display:none}
 #district{font-size:8px;letter-spacing:2px}
 #mission{top:82px;left:22px;width:245px;padding:11px 13px;background:rgba(5,14,21,.58);border-left:2px solid #e9b36f;backdrop-filter:blur(14px)}
 #mission h2{font:700 16px Inter;margin:4px 0}#mission p{font-size:10px;margin:0 0 7px}#mission .eyebrow{font-size:8px}#objective{font-size:9px}
@@ -31,6 +32,23 @@
 #controls{font-size:8px;color:#ffffffa8}
 #locations{display:none;position:fixed;right:232px;bottom:22px;z-index:6;width:230px;padding:12px 14px;background:rgba(5,14,21,.9);border:1px solid #ffffff30;backdrop-filter:blur(12px)}#locations.open{display:block}#locations h3{margin:0 0 9px;color:#f2b66f;font:700 12px Inter;letter-spacing:1.5px}#locations p{margin:7px 0;font-size:9px;line-height:1.5;color:#d4dfe4}#locations b{color:#fff}#locations small{display:block;color:#9fb0b9;font-size:8px}@media(max-width:650px){#locations{right:12px;bottom:180px;width:190px}}
 @media(max-width:650px){#player-hud{left:12px;bottom:175px;width:170px;padding:8px}#vehicle-hud{right:12px;bottom:190px;padding:7px;gap:7px}.speed-read strong{font-size:25px}#gps-label{right:12px;bottom:185px}#mapwrap{right:12px;bottom:12px;width:160px;height:160px}#phone{right:12px;top:88px}#phone-hint{right:12px}#mission{left:12px;top:78px;width:210px}#stats{right:12px;top:12px}.stat{min-width:65px;padding:6px}#controls{left:12px;bottom:12px;font-size:7px}}
+@media(max-width:760px){
+ #controls{display:none}
+ #mission{width:min(210px,calc(100vw - 150px))}
+ #stats{top:12px;right:12px}
+ #mapwrap{right:12px;top:58px;bottom:auto;width:112px;height:112px}
+ #mapwrap.expanded{width:min(78vw,430px);height:min(78vw,430px)}
+ #gps-label{right:12px;top:180px;bottom:auto}
+ #vehicle-hud{right:12px;top:220px;bottom:auto}
+ #phone-hint{display:none}
+ #touch-controls{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:10;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
+ .touch-pad,.touch-actions{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+ .touch-pad{display:grid;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px);gap:4px}
+ .touch-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:32px;gap:4px;width:min(46vw,166px)}
+ #touch-controls button{min-width:0;width:100%;height:100%;padding:0;border:1px solid rgba(255,255,255,.25);border-radius:7px;background:rgba(5,14,21,.78);color:#fff;font:800 8px Inter;letter-spacing:.1px;backdrop-filter:blur(8px);touch-action:none;-webkit-tap-highlight-color:transparent}
+ #touch-controls button:active,#touch-controls button.pressed{background:rgba(233,179,111,.92);color:#101923;border-color:#ffe0b5}
+}
+@media(max-width:380px){.touch-actions{width:44vw;grid-auto-rows:30px}.touch-pad{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px)}}
 </style>
 </head>
 <body>
@@ -45,9 +63,22 @@
 <div id="mapwrap"><div id="map-title"><span>MAPA</span><b id="map-area">SUNSET DISTRICT</b></div><canvas id="map" width="300" height="300"></canvas></div>
 <div id="locations"><h3>LOCAIS IMPORTANTES</h3><p>🏠 <b>APARTAMENTO</b><small>East Bay · coordenadas 135, 123 · tecla H à entrada</small></p><p>🚗 <b>GARAGEM</b><small>Sunset District · coordenadas 15, 23 · tecla G nas proximidades</small></p><small>L para fechar · M para ampliar o mapa</small></div>
 <div id="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER / CONDUZIR<br><kbd>SHIFT</kbd> CORRER &nbsp; <kbd>E</kbd> ENTRAR / SAIR<br><kbd>R</kbd> REPOSICIONAR &nbsp; <kbd>F</kbd> MISSÃO<br><kbd>V</kbd> CÂMARA &nbsp; <kbd>M</kbd> MAPA &nbsp; <kbd>P</kbd> TELEMÓVEL &nbsp; <kbd>N</kbd> DIA/NOITE &nbsp; <kbd>G</kbd> GARAGEM &nbsp; <kbd>C</kbd> PINTURA<br><kbd>H</kbd> APARTAMENTO &nbsp; <kbd>J</kbd> TRABALHO EXTRA<br><kbd>K</kbd> GUARDAR VEÍCULO NA GARAGEM &nbsp; <kbd>L</kbd> LOCAIS</div>
+<div id="touch-controls" aria-label="Controlos táteis">
+ <div class="touch-pad" aria-label="Movimento">
+  <span></span><button type="button" data-key="w" aria-label="Avançar">▲</button><span></span>
+  <button type="button" data-key="a" aria-label="Esquerda">◀</button><span></span><button type="button" data-key="d" aria-label="Direita">▶</button>
+  <span></span><button type="button" data-key="s" aria-label="Recuar">▼</button><span></span>
+ </div>
+ <div class="touch-actions" aria-label="Ações">
+  <button type="button" data-action="e">E · ENTRAR</button><button type="button" data-action="f">F · MISSÃO</button><button type="button" data-key="shift">CORRER</button><button type="button" data-action="r">R · RESET</button>
+  <button type="button" data-action="v">V · CÂMARA</button><button type="button" data-action="m">M · MAPA</button><button type="button" data-action="p">P · TELEM.</button><button type="button" data-action="n">N · DIA</button>
+  <button type="button" data-action="g">G · GARAGEM</button><button type="button" data-action="c">C · PINTURA</button><button type="button" data-action="h">H · CASA</button><button type="button" data-action="j">J · TRABALHO</button>
+  <button type="button" data-action="k">K · GUARDAR</button><button type="button" data-action="l">L · LOCAIS</button>
+ </div>
+</div>
 <div id="toast"></div>
 <div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 10.1 · REALISTIC MATERIALS</p></div></div>
-<div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 450</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
+<div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const canvas=document.querySelector('#game');
@@ -72,6 +103,8 @@ function addHorizontalRoad(z,a,b){box(roadGroup,(a+b)/2,-.09,z,b-a,.18,14,asphal
 function addVerticalRoad(x,a,b){box(roadGroup,x,-.09,(a+b)/2,14,.18,b-a,asphalt,false);box(roadGroup,x,.012,(a+b)/2,.16,.025,b-a,yellow,false);for(let z=Math.ceil(a/10)*10;z<b;z+=10){box(roadGroup,x-3.5,.014,z,.13,.025,4,white,false);box(roadGroup,x+3.5,.014,z,.13,.025,4,white,false)}}
 for(const z of roadLines){let parts=[[-170,170]];for(const c of campusRoadCuts)if(z>=c.minZ-7&&z<=c.maxZ+7)parts=parts.flatMap(([a,b])=>roadIntervals(a,b,c.minX-7,c.maxX+7));for(const [a,b] of parts)addHorizontalRoad(z,a,b)}
 for(const x of roadLines){let parts=[[-170,170]];for(const c of campusRoadCuts)if(x>=c.minX-7&&x<=c.maxX+7)parts=parts.flatMap(([a,b])=>roadIntervals(a,b,c.minZ-7,c.maxZ+7));for(const [a,b] of parts)addVerticalRoad(x,a,b)}
+// Acessos dedicados ao hospital e ao estádio, ligados à malha principal.
+addHorizontalRoad(103,-230,-150);addHorizontalRoad(-60,-230,-170);addVerticalRoad(-220,-130,110);
 // Pavements and properly aligned city blocks: buildings sit BETWEEN roads, never on road surfaces.
 const buildingColliders=[];
 let seed=27;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
@@ -130,7 +163,7 @@ function addGarageVehicle(color,style,x){
  const v=makeCar(color);addCarStyle(v,style);v.position.set(x,0,24.5);v.rotation.y=Math.PI;scene.add(v);cars.push(v);garageFleet.push(v);
 }
 
-let garageVehicleIndex=0,garagePaintIndex=0;
+let garageVehicleIndex=-1,garagePaintIndex=0;
 const paintColors=[0xe8a64f,0x4f91a8,0xc64f48,0xe6c34d,0x4d665b,0xe8e3d7,0x292f38,0x8b6c9e];
 function nearGarage(){const p=inCar?activeCar.position:player.position;return Math.hypot(p.x-15,p.z-23)<19}
 function useGarage(){
@@ -268,10 +301,10 @@ function makeCar(color=0xe8a64f){
 }
 const car=makeCar();car.position.set(5,0,5);scene.add(car);const cars=[car];
 // Criar a frota da garagem só depois de inicializar o array cars.
-addGarageVehicle(0xd6d0bd,'classic',8);
-addGarageVehicle(0xc64f48,'sport',15);
-addGarageVehicle(0xe6c34d,'taxi',22);
-addGarageVehicle(0x5b8c9e,'van',23);
+addGarageVehicle(0xd6d0bd,'classic',7);
+addGarageVehicle(0xc64f48,'sport',12);
+addGarageVehicle(0xe6c34d,'taxi',17);
+addGarageVehicle(0x5b8c9e,'van',22);
 for(let i=0;i<5;i++){const c=makeCar([0x4f91a8,0xe7d4b1,0xc86f64,0x4d665b,0xe1b64e][i]);c.position.set(-75+i*30,0,90);c.rotation.y=Math.PI/2;scene.add(c);cars.push(c)}
 // V6.0 — tráfego autónomo em ruas principais.
 const trafficCars=[],trafficPalette=[0x4f91a8,0xe7d4b1,0xc86f64,0x4d665b,0xe1b64e,0xd8d8d0,0x6d6389,0xb8a28a];
@@ -329,12 +362,20 @@ const checkpoints=missions.map(m=>m.point);
 const rings=[];checkpoints.forEach(p=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.23,8,32),yellow);ring.rotation.x=Math.PI/2;ring.position.set(p.x,1.5,p.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4,8),new THREE.MeshBasicMaterial({color:0xffbb66,transparent:true,opacity:.28}));beam.position.set(p.x,2,p.z);scene.add(beam);rings.push(ring)});
 let checkpointIndex=0,gameStarted=false,missionStarted=false,missionDone=false,inCar=false,activeCar=car,carSpeed=0,heading=0,toastTimer,cameraMode='third',mapExpanded=false,stamina=100,phoneOpen=false,health=100,armor=50;
 const keys={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!keys[k]&&k==='f')startMission();if(!keys[k]&&k==='h')toggleHome();if(!keys[k]&&k==='j')startSideJob();if(!keys[k]&&k==='k')saveVehicle();if(!keys[k]&&k==='l')document.querySelector('#locations').classList.toggle('open');keys[k]=true;if(['w','a','s','d',' '].includes(k))e.preventDefault();if(k==='e')toggleCar();if(k==='r')resetPosition();if(k==='v')toggleCamera();if(k==='m')toggleMap();if(k==='p')togglePhone();if(k==='n')toggleNight();if(k==='g')useGarage();if(k==='c')paintVehicle()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const touchControls=document.querySelector('#touch-controls');
+const touchActions={e:toggleCar,f:startMission,r:resetPosition,v:toggleCamera,m:toggleMap,p:togglePhone,n:toggleNight,g:useGarage,c:paintVehicle,h:toggleHome,j:startSideJob,k:saveVehicle,l:()=>document.querySelector('#locations').classList.toggle('open')};
+if(touchControls){
+ touchControls.addEventListener('pointerdown',e=>{const button=e.target.closest('button[data-key]');if(!button)return;e.preventDefault();keys[button.dataset.key]=true;button.classList.add('pressed');try{button.setPointerCapture(e.pointerId)}catch(err){}});
+ const releaseTouchKey=e=>{const button=e.target.closest('button[data-key]');if(!button)return;keys[button.dataset.key]=false;button.classList.remove('pressed')};
+ touchControls.addEventListener('pointerup',releaseTouchKey);touchControls.addEventListener('pointercancel',releaseTouchKey);touchControls.addEventListener('lostpointercapture',releaseTouchKey);
+ touchControls.addEventListener('click',e=>{const button=e.target.closest('button[data-action]');if(!button)return;e.preventDefault();const action=touchActions[button.dataset.action];if(action)action()});
+}
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
 function updateObjective(){
  const o=document.querySelector('#objective'),m=missions[checkpointIndex];
  document.querySelector('#discoveries').textContent=checkpointIndex+' / '+missions.length;
  if(!missionStarted){document.querySelector('#missionType').textContent='MISSÕES DISPONÍVEIS';document.querySelector('#missionTitle').textContent='TRABALHOS DA CIDADE';document.querySelector('#missionDesc').textContent='Entra no carro e carrega em F para aceitar o primeiro trabalho.';o.textContent='Entra no carro e inicia uma missão (F)';}
- else if(missionDone){document.querySelector('#missionType').textContent='CAMPANHA CONCLUÍDA';document.querySelector('#missionTitle').textContent='TRABALHO FEITO';document.querySelector('#missionDesc').textContent='Concluíste os primeiros trabalhos de Sunset District.';o.textContent='Explora a cidade livremente';}
+ else if(missionDone||checkpointIndex>=missions.length){missionDone=true;document.querySelector('#missionType').textContent='CAMPANHA CONCLUÍDA';document.querySelector('#missionTitle').textContent='TRABALHO FEITO';document.querySelector('#missionDesc').textContent='Concluíste os primeiros trabalhos de Sunset District.';o.textContent='Explora a cidade livremente';}
  else{document.querySelector('#missionType').textContent='MISSÃO '+String(checkpointIndex+1).padStart(2,'0')+' / 03';document.querySelector('#missionTitle').textContent=m.title;document.querySelector('#missionDesc').textContent=m.desc;o.textContent='Dirige-te a: '+m.target;}
 }
 function toggleCar(){if(!gameStarted)return;if(!inCar){let nearest=null,dist=5.5;for(const c of cars){const d=player.position.distanceTo(c.position);if(d<dist){nearest=c;dist=d}}if(nearest){activeCar=nearest;inCar=true;player.visible=false;carSpeed=0;toast('ENTRASTE NO VEÍCULO');updateObjective()}else toast('APROXIMA-TE DE UM CARRO')}else{inCar=false;player.visible=true;const sideX=Math.cos(activeCar.rotation.y)*2.2,sideZ=-Math.sin(activeCar.rotation.y)*2.2;let ex=activeCar.position.x+sideX,ez=activeCar.position.z+sideZ;if(collides(ex,ez,.65)){ex=activeCar.position.x-sideX;ez=activeCar.position.z-sideZ;}player.position.set(ex,0,ez);heading=activeCar.rotation.y;player.rotation.y=heading;carSpeed=0;updateObjective()}}
@@ -350,7 +391,7 @@ loadSavedVehicle();
 function startMission(){if(!missionStarted){missionStarted=true;updateObjective();toast('MISSÃO ACEITE: '+missions[0].title);return;}if(missionDone){toast('JÁ CONCLUÍSTE OS TRABALHOS INICIAIS');return;}toast('MISSÃO ATIVA: '+missions[checkpointIndex].target)}
 const playButton=document.querySelector('#play');playButton.addEventListener('click',e=>{e.preventDefault();start()});playButton.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')start()});document.querySelector('#again').onclick=()=>document.querySelector('#complete').style.display='none';
 function overlapsBuilding(x,z,r=1.2){return buildingColliders.some(b=>x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)}
-function collides(x,z,r=1.2){if(x<-166||x>166||z<-210||z>166)return true;return overlapsBuilding(x,z,r)}
+function collides(x,z,r=1.2){if(x<-230||x>166||z<-210||z>166)return true;return overlapsBuilding(x,z,r)}
 function carHitsBuilding(x,z,yaw){
  const halfWidth=1.12,halfLength=2.12,fx=Math.sin(yaw),fz=Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  for(const b of buildingColliders){
@@ -368,12 +409,12 @@ function carHitsBuilding(x,z,yaw){
 }
 function moveCar(dx,dz){
  const nx=activeCar.position.x+dx,nz=activeCar.position.z+dz,yaw=activeCar.rotation.y;
- if(nx<-166||nx>166||nz<-166||nz>166){carSpeed=0;return;}
+ if(nx<-230||nx>166||nz<-166||nz>166){carSpeed=0;return;}
  if(!carHitsBuilding(nx,activeCar.position.z,yaw))activeCar.position.x=nx;else carSpeed=0;
  if(!carHitsBuilding(activeCar.position.x,nz,yaw))activeCar.position.z=nz;else carSpeed=0;
 }
 function resetPosition(){activeCar.position.set(5,0,5);activeCar.rotation.y=0;carSpeed=0;if(inCar)toast('VEÍCULO REPOSICIONADO');else toast('VEÍCULO DEVOLVIDO À PRAÇA')}
-const map=document.querySelector('#map'),ctx=map.getContext('2d');
+const map=document.querySelector('#map'),ctx=map.getContext('2d'),MAP_SCALE=.65;
 // Navegação por interseções: o GPS usa a malha real de ruas e evita os terrenos fechados.
 function getRoadRoute(from,to){
  const nearest=p=>Math.max(0,Math.min(roadLines.length-1,Math.round((p+150)/30)));
@@ -400,16 +441,19 @@ function getRoadRoute(from,to){
 function routeLength(points){let d=0;for(let i=1;i<points.length;i++)d+=points[i].distanceTo(points[i-1]);return Math.round(d)}
 function drawMap(){
  ctx.clearRect(0,0,300,300);ctx.fillStyle='#1b3038';ctx.fillRect(0,0,300,300);
- ctx.fillStyle='#56636a';for(let n=-5;n<=5;n++){const p=150+n*30*.68;ctx.fillRect(p-4,0,8,300);ctx.fillRect(0,p-4,300,8)}
+ ctx.fillStyle='#56636a';for(const n of roadLines){const p=150+n*MAP_SCALE;ctx.fillRect(p-4,0,8,300);ctx.fillRect(0,p-4,300,8)}
+ const westRoadX=150-220*MAP_SCALE;ctx.fillRect(westRoadX-4,150-130*MAP_SCALE,8,240*MAP_SCALE);
+ ctx.fillRect(150-230*MAP_SCALE,150+103*MAP_SCALE-4,80*MAP_SCALE,8);
+ ctx.fillRect(150-230*MAP_SCALE,150-60*MAP_SCALE-4,60*MAP_SCALE,8);
  ctx.fillStyle='#36899b';ctx.fillRect(0,0,300,24);ctx.fillStyle='#d4b88d';ctx.fillRect(0,24,300,5);
  const mapPoints=[{name:'CAFÉ',x:45,z:-45,color:'#ffbd72'},{name:'MOTEL',x:-15,z:-45,color:'#ffbd72'},{name:'MERCADO',x:45,z:45,color:'#ffbd72'},{name:'HOSPITAL',x:-190,z:75,color:'#8ed1df'},{name:'MARINA',x:105,z:-183,color:'#8ed1df'},{name:'ESTÁDIO',x:-190,z:-90,color:'#8ed1df'},{name:'GARAGEM',x:15,z:23,color:'#f0c64e'},{name:'APARTAMENTO',x:135,z:123,color:'#8ed1df'}];
- mapPoints.forEach((p,i)=>{const active=missionStarted&&!missionDone&&i===checkpointIndex;const x=150+p.x*.68,y=150+p.z*.68;ctx.fillStyle=active?'#ffbd72':p.color;ctx.beginPath();ctx.arc(x,y,(p.name==='GARAGEM'||p.name==='APARTAMENTO')?6:(active?7:4),0,Math.PI*2);ctx.fill();ctx.font=(p.name==='GARAGEM'||p.name==='APARTAMENTO'||active)?'bold 9px Inter':'8px Inter';ctx.textAlign='center';ctx.fillStyle=active?'#fff':p.color;ctx.fillText(p.name,x,y-8)});
+ mapPoints.forEach((p,i)=>{const active=missionStarted&&!missionDone&&i===checkpointIndex;const x=150+p.x*MAP_SCALE,y=150+p.z*MAP_SCALE;ctx.fillStyle=active?'#ffbd72':p.color;ctx.beginPath();ctx.arc(x,y,(p.name==='GARAGEM'||p.name==='APARTAMENTO')?6:(active?7:4),0,Math.PI*2);ctx.fill();ctx.font=(p.name==='GARAGEM'||p.name==='APARTAMENTO'||active)?'bold 9px Inter':'8px Inter';ctx.textAlign='center';ctx.fillStyle=active?'#fff':p.color;ctx.fillText(p.name,x,y-8)});
  const actor=inCar?activeCar:player,p=actor.position,yaw=actor.rotation.y;
- const mx=150+p.x*.78,my=150+p.z*.78;
+ const mx=150+p.x*MAP_SCALE,my=150+p.z*MAP_SCALE;
  // Direction arrow: points in the exact direction the player/car is facing.
  // Draw the arrow from the actor's actual forward vector (+Z rotated by yaw).
  const fx=Math.sin(yaw),fy=Math.cos(yaw),px=fy,py=-fx;
- if(missionStarted&&!missionDone){const dest=missions[checkpointIndex].point,route=getRoadRoute(p,dest);ctx.strokeStyle='rgba(255,190,112,.95)';ctx.lineWidth=2.5;ctx.setLineDash([5,3]);ctx.beginPath();route.forEach((q,i)=>{const qx=150+q.x*.68,qy=150+q.z*.68;if(i===0)ctx.moveTo(qx,qy);else ctx.lineTo(qx,qy)});ctx.stroke();ctx.setLineDash([])}
+ if(missionStarted&&!missionDone){const dest=missions[checkpointIndex].point,route=getRoadRoute(p,dest);ctx.strokeStyle='rgba(255,190,112,.95)';ctx.lineWidth=2.5;ctx.setLineDash([5,3]);ctx.beginPath();route.forEach((q,i)=>{const qx=150+q.x*MAP_SCALE,qy=150+q.z*MAP_SCALE;if(i===0)ctx.moveTo(qx,qy);else ctx.lineTo(qx,qy)});ctx.stroke();ctx.setLineDash([])}
  ctx.fillStyle='#fff';ctx.strokeStyle='#0b1720';ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(mx+fx*12,my+fy*12);ctx.lineTo(mx-fx*8+px*6,my-fy*8+py*6);ctx.lineTo(mx-fx*4,my-fy*4);ctx.lineTo(mx-fx*8-px*6,my-fy*8-py*6);ctx.closePath();ctx.fill();ctx.stroke();
 }
@@ -430,10 +474,9 @@ const actor=inCar?activeCar:player;
  if(sideJobActive&&!insideHome&&actor.position.distanceTo(sideJobPoint)<8){sideJobActive=false;sideJobRing.visible=false;const current=Number((document.querySelector('#money').textContent.match(/[0-9]+/)||['250'])[0]);document.querySelector('#money').textContent='€ '+(current+150);toast('ENTREGA EXTRA CONCLUÍDA · +€150')}
 if(missionStarted&&!missionDone&&checkpointIndex<missions.length&&actor.position.distanceTo(checkpoints[checkpointIndex])<9){
  const reward=missions[checkpointIndex].reward;const total=250+missions.slice(0,checkpointIndex+1).reduce((sum,m)=>sum+m.reward,0);
- checkpointIndex++;document.querySelector('#money').textContent='€ '+total;updateObjective();
- toast('MISSÃO CONCLUÍDA · +€'+reward);
- if(checkpointIndex===missions.length){missionDone=true;document.querySelector('#complete').style.display='grid';updateObjective();}
- else toast('MISSÃO CONCLUÍDA · +€'+reward+' | PRÓXIMA: '+missions[checkpointIndex].title);
+ checkpointIndex++;document.querySelector('#money').textContent='€ '+total;
+ if(checkpointIndex>=missions.length){missionDone=true;updateObjective();document.querySelector('#complete').style.display='grid';toast('CAMPANHA CONCLUÍDA · +€'+reward);}
+ else{updateObjective();toast('MISSÃO CONCLUÍDA · +€'+reward+' | PRÓXIMA: '+missions[checkpointIndex].title);}
 }
 if(cameraMode==='first'){const eyeY=inCar?1.35:1.68;const eyeOffset=inCar?.45:0;const eye=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*eyeOffset,eyeY,actor.position.z+Math.cos(actor.rotation.y)*eyeOffset);const look=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*24,eyeY,actor.position.z+Math.cos(actor.rotation.y)*24);camera.position.lerp(eye,1-Math.pow(.00001,dt));camera.lookAt(look)}else{const desired=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*-11,8,actor.position.z+Math.cos(actor.rotation.y)*-11);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.position.x,1.2,actor.position.z)}
 const target=missionStarted&&!missionDone?missions[checkpointIndex].point:null;const dist=target?routeLength(getRoadRoute(actor.position,target)):0;document.querySelector('#gps-distance').textContent=target?dist+' M · '+missions[checkpointIndex].target.toUpperCase():'SEM DESTINO';
