@@ -219,7 +219,8 @@ const CITY_PLAN={
  ],
  reservedBlocks:[
   {id:'motel',x:-15,z:-45},{id:'cafe',x:45,z:-45},{id:'market',x:45,z:45},
-  {id:'apartment',x:135,z:135},{id:'starting-plaza',x:15,z:15}
+  {id:'apartment',x:135,z:135},{id:'starting-plaza',x:15,z:15},
+  {id:'downtown-parking',x:-45,z:15}
  ],
  pointsOfInterest:[
   {id:'cafe',name:'CAFÉ',title:'CAFÉ SUNSET',icon:'coffee',x:45,z:-45,category:'food',color:'#ffbd72',missionIndex:0},
@@ -262,7 +263,12 @@ function getSidewalkOffset(axis,coordinate){
 }
 function getRoadCrossings(axis,coordinate,start,end){
  const perpendicular=axis==='horizontal'?'vertical':'horizontal';
- const values=[...roadLines,...CITY_PLAN.roads.connectors.filter(c=>c.axis===perpendicular).map(c=>c.coordinate)];
+ const values=[
+  ...roadLines,
+  ...CITY_PLAN.roads.connectors.filter(c=>
+   c.axis===perpendicular&&coordinate>=Math.min(c.start,c.end)&&coordinate<=Math.max(c.start,c.end)
+  ).map(c=>c.coordinate)
+ ];
  return [...new Set(values)].filter(v=>v>start+1&&v<end-1).map(v=>({
   coordinate:v,halfWidth:getRoadSpec(perpendicular,v).totalWidth/2
  }));
@@ -364,7 +370,7 @@ function queueZebraCrossing(axis,roadCoordinate,center){
 }
 for(const avenue of CITY_PLAN.roads.avenues){
  const perpendicular=avenue.axis==='horizontal'?'vertical':'horizontal';
- const crossings=[...roadLines,...CITY_PLAN.roads.connectors.filter(c=>c.axis===perpendicular).map(c=>c.coordinate)].filter(c=>c>=-170&&c<=170);
+ const crossings=roadLines.filter(c=>Math.abs(Math.round(c/30))%2===0);
  for(const crossing of [...new Set(crossings)]){
   const otherSpec=getRoadSpec(perpendicular,crossing),offset=otherSpec.totalWidth/2+4.0;
   queueZebraCrossing(avenue.axis,avenue.coordinate,crossing-offset);
@@ -394,12 +400,36 @@ function addRoadNameSign(label,x,z,rotation=0){
 for(const avenue of CITY_PLAN.roads.avenues){
  if(avenue.axis==='horizontal'){
   const z=avenue.coordinate+getSidewalkOffset('horizontal',avenue.coordinate);
-  addRoadNameSign(avenue.name,-145,z,0);
+  addRoadNameSign(avenue.name,-164,z,0);
  }else{
   const x=avenue.coordinate+getSidewalkOffset('vertical',avenue.coordinate);
-  addRoadNameSign(avenue.name,x,-145,Math.PI/2);
+  addRoadNameSign(avenue.name,x,-164,Math.PI/2);
  }
 }
+function buildDowntownCarPark(x,z){
+ const border=mat(0xb7b8ae),bayLine=mat(0xf4f0e2),parkingSign=mat(0x1b5b79);
+ box(roadGroup,x,-.06,z,22,.12,20,sidewalk,false);
+ box(roadGroup,x,-.005,z,20,.07,18,asphalt,false);
+ // Entrance apron connecting the parking area to the nearby street.
+ box(roadGroup,x,.002,z-10.5,6,.035,3,asphalt,false);
+ box(roadGroup,x,.025,z-9.15,6,.035,.12,border,false);
+ // Eight marked bays: two rows of four, with a central manoeuvring aisle.
+ for(const row of [-1,1]){
+  const rowZ=z+row*5.15;
+  for(let i=0;i<=4;i++){
+   const lineX=x+(i-2)*2.8;
+   box(roadGroup,lineX,.035,rowZ,.09,.025,4.9,bayLine,false);
+  }
+  for(const end of [-1,1]){
+   box(roadGroup,x,.035,rowZ+end*2.45,11.3,.025,.09,bayLine,false);
+  }
+ }
+ // Mark the vehicle entrance without blocking the pedestrian route.
+ box(roadGroup,x-3.1,.026,z-8.8,.12,.025,1.1,yellow,false);
+ box(roadGroup,x+3.1,.026,z-8.8,.12,.025,1.1,yellow,false);
+ addRoadNameSign('PARKING',x+8,z-5,0);
+}
+buildDowntownCarPark(-45,15);
 let seed=27;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
 const cityBlocks=[];
 for(let ix=-5;ix<=4;ix++)for(let iz=-5;iz<=4;iz++){
