@@ -155,6 +155,7 @@ qualitySelect.addEventListener('change',()=>{
  toast('GRÁFICOS · '+qualityLevels[activeQualityTier].name);
 });
 applyQuality(activeQualityTier);
+const materialCache=new Map();
 const mat=(c,r=.85,m=0)=>{
  const key=[Number(c),r,m].join('|');
  if(!materialCache.has(key))materialCache.set(key,new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}));
