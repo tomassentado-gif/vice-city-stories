@@ -96,7 +96,7 @@ body.in-interior #mapwrap,body.in-interior #gps-label,body.in-interior #mission,
 <div id="workshop-panel" class="interior-panel"><h3>OFICINA SUNSET</h3><p>Melhora o teu veículo. As melhorias ficam guardadas neste dispositivo e aplicam-se à tua condução.</p><button id="buy-engine" type="button" data-buy="engine">MOTOR AFINADO<span>Mais aceleração e velocidade · € 450</span></button><button id="buy-handling" type="button" data-buy="handling">DIREÇÃO E SUSPENSÃO<span>Direção mais rápida · € 350</span></button><button id="buy-paint" type="button" data-buy="paint">PINTURA PREMIUM<span>Cor exclusiva para o veículo · € 150</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DA OFICINA · I</button></div>
 <div id="cafe-panel" class="interior-panel"><h3>CAFÉ SUNSET</h3><p>Faz uma pausa antes de voltares às ruas de Vice City.</p><button id="buy-coffee" type="button">COMPRAR CAFÉ<span>Recupera toda a resistência · € 15</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DO CAFÉ · I</button></div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 15.0 · URBAN MASTERPLAN</p></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 16.0 · ROAD NETWORK</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -190,16 +190,21 @@ const CITY_PLAN={
  vehicleBounds:{minX:-228,maxX:164,minZ:-152,maxZ:164},
  roads:{
   grid:Array.from({length:11},(_,i)=>(i-5)*30),
+  design:{
+   secondary:{totalWidth:18,carriagewayWidth:13.2,sidewalkWidth:2.4,curbWidth:.22,laneOffset:3.1,speedLimit:30},
+   avenue:{totalWidth:22,carriagewayWidth:17.2,sidewalkWidth:2.4,curbWidth:.24,laneOffset:4.7,medianWidth:1.6,speedLimit:50},
+   markings:{crosswalkBarWidth:.72,crosswalkGap:1.05,edgeInset:.45}
+  },
   connectors:[
-   {id:'hospital-link',axis:'horizontal',coordinate:103,start:-230,end:-150},
-   {id:'stadium-link',axis:'horizontal',coordinate:-60,start:-230,end:-150},
-   {id:'west-arterial',axis:'vertical',coordinate:-220,start:-130,end:110}
+   {id:'hospital-link',axis:'horizontal',coordinate:103,start:-230,end:-150,width:18},
+   {id:'stadium-link',axis:'horizontal',coordinate:-60,start:-230,end:-170,width:18},
+   {id:'west-arterial',axis:'vertical',coordinate:-220,start:-130,end:110,width:18}
   ],
   avenues:[
-   {id:'ocean-drive',name:'OCEAN DRIVE',axis:'horizontal',coordinate:-120,role:'coastal'},
-   {id:'sunset-boulevard',name:'SUNSET BOULEVARD',axis:'horizontal',coordinate:60,role:'primary'},
-   {id:'central-avenue',name:'CENTRAL AVENUE',axis:'vertical',coordinate:0,role:'primary'},
-   {id:'east-bay-drive',name:'EAST BAY DRIVE',axis:'vertical',coordinate:90,role:'primary'}
+   {id:'ocean-drive',name:'OCEAN DRIVE',axis:'horizontal',coordinate:-120,role:'coastal',width:22,speedLimit:50},
+   {id:'sunset-boulevard',name:'SUNSET BOULEVARD',axis:'horizontal',coordinate:60,role:'primary',width:22,speedLimit:50},
+   {id:'central-avenue',name:'CENTRAL AVENUE',axis:'vertical',coordinate:0,role:'primary',width:22,speedLimit:50},
+   {id:'east-bay-drive',name:'EAST BAY DRIVE',axis:'vertical',coordinate:90,role:'primary',width:22,speedLimit:50}
   ],
   westAccess:{verticalX:-220,hospitalZ:103,hospitalGridZ:90,stadiumZ:-60,stadiumGridZ:-60}
  },
@@ -231,19 +236,170 @@ function getCityDistrict(x,z){
  const district=CITY_PLAN.districts.find(d=>x>=d.bounds.minX&&x<d.bounds.maxX&&z>=d.bounds.minZ&&z<d.bounds.maxZ);
  return district||CITY_PLAN.districts.find(d=>d.id==='downtown');
 }
+
+/* FASE B — Rede viária: faixas de rodagem, passeios, lancis, separadores e passadeiras. */
 const roadGroup=new THREE.Group();scene.add(roadGroup);
 const roadLines=CITY_PLAN.roads.grid;
-const campusRoadCuts=[];
-function roadIntervals(a,b,c,d){const out=[];if(c>a)out.push([a,Math.min(c,b)]);if(d<b)out.push([Math.max(d,a),b]);return out.filter(p=>p[1]-p[0]>1)}
-function addHorizontalRoad(z,a,b){box(roadGroup,(a+b)/2,-.09,z,b-a,.18,14,asphalt,false);box(roadGroup,(a+b)/2,.012,z,b-a,.025,.16,yellow,false);for(let x=Math.ceil(a/10)*10;x<b;x+=10){box(roadGroup,x,.014,z-3.5,4,.025,.13,white,false);box(roadGroup,x,.014,z+3.5,4,.025,.13,white,false)}}
-function addVerticalRoad(x,a,b){box(roadGroup,x,-.09,(a+b)/2,14,.18,b-a,asphalt,false);box(roadGroup,x,.012,(a+b)/2,.16,.025,b-a,yellow,false);for(let z=Math.ceil(a/10)*10;z<b;z+=10){box(roadGroup,x-3.5,.014,z,.13,.025,4,white,false);box(roadGroup,x+3.5,.014,z,.13,.025,4,white,false)}}
-for(const z of roadLines){let parts=[[-170,170]];for(const c of campusRoadCuts)if(z>=c.minZ-7&&z<=c.maxZ+7)parts=parts.flatMap(([a,b])=>roadIntervals(a,b,c.minX-7,c.maxX+7));for(const [a,b] of parts)addHorizontalRoad(z,a,b)}
-for(const x of roadLines){let parts=[[-170,170]];for(const c of campusRoadCuts)if(x>=c.minX-7&&x<=c.maxX+7)parts=parts.flatMap(([a,b])=>roadIntervals(a,b,c.minZ-7,c.maxZ+7));for(const [a,b] of parts)addVerticalRoad(x,a,b)}
-for(const link of CITY_PLAN.roads.connectors){
- if(link.axis==='horizontal')addHorizontalRoad(link.coordinate,link.start,link.end);
- else addVerticalRoad(link.coordinate,link.start,link.end);
-}
 const buildingColliders=[];
+const ROAD_DESIGN=CITY_PLAN.roads.design;
+const roadCurbMaterial=mat(0xb7b8ae),roadMedianGrass=mat(0x68845b),roadMedianBush=mat(0x466b49);
+function isAvenue(axis,coordinate){
+ return CITY_PLAN.roads.avenues.some(a=>a.axis===axis&&Math.abs(a.coordinate-coordinate)<.01);
+}
+function getRoadSpec(axis,coordinate,widthOverride=null){
+ const avenue=CITY_PLAN.roads.avenues.find(a=>a.axis===axis&&Math.abs(a.coordinate-coordinate)<.01);
+ const base=avenue?ROAD_DESIGN.avenue:ROAD_DESIGN.secondary;
+ return {...base,totalWidth:widthOverride||avenue?.width||base.totalWidth,isAvenue:!!avenue};
+}
+function getTrafficLaneCoordinate(axis,coordinate,direction){
+ const roadAxis=axis==='x'?'horizontal':'vertical',spec=getRoadSpec(roadAxis,coordinate);
+ const side=axis==='x'?direction:-direction;
+ return coordinate+side*spec.laneOffset;
+}
+function getSidewalkOffset(axis,coordinate){
+ const spec=getRoadSpec(axis,coordinate);
+ return spec.totalWidth/2-spec.sidewalkWidth/2;
+}
+function getRoadCrossings(axis,coordinate,start,end){
+ const perpendicular=axis==='horizontal'?'vertical':'horizontal';
+ const values=[...roadLines,...CITY_PLAN.roads.connectors.filter(c=>c.axis===perpendicular).map(c=>c.coordinate)];
+ return [...new Set(values)].filter(v=>v>start+1&&v<end-1).map(v=>({
+  coordinate:v,halfWidth:getRoadSpec(perpendicular,v).totalWidth/2
+ }));
+}
+function splitAtCrossings(start,end,crossings,extra=.25){
+ let segments=[[start,end]];
+ for(const crossing of crossings){
+  const gap=crossing.halfWidth+extra,next=[];
+  for(const [a,b] of segments){
+   if(crossing.coordinate-gap>a)next.push([a,Math.min(b,crossing.coordinate-gap)]);
+   if(crossing.coordinate+gap<b)next.push([Math.max(a,crossing.coordinate+gap),b]);
+  }
+  segments=next;
+ }
+ return segments.filter(([a,b])=>b-a>1.5);
+}
+function addMedianHorizontal(z,start,end,crossings,spec){
+ const segments=splitAtCrossings(start,end,crossings,1.1);
+ for(const [a,b] of segments){
+  const length=b-a,w=spec.medianWidth;
+  box(roadGroup,(a+b)/2,.055,z,length,.16,w+.22,roadCurbMaterial,false);
+  box(roadGroup,(a+b)/2,.16,z,Math.max(1,length-.55),.09,w-.18,roadMedianGrass,false);
+  for(let x=a+5;x<b-3;x+=10)box(roadGroup,x,.48,z,.9,.58,.82,roadMedianBush,false);
+  buildingColliders.push({minX:a,maxX:b,minZ:z-w/2-.12,maxZ:z+w/2+.12});
+ }
+}
+function addMedianVertical(x,start,end,crossings,spec){
+ const segments=splitAtCrossings(start,end,crossings,1.1);
+ for(const [a,b] of segments){
+  const length=b-a,w=spec.medianWidth;
+  box(roadGroup,x,.055,(a+b)/2,w+.22,.16,length,roadCurbMaterial,false);
+  box(roadGroup,x,.16,(a+b)/2,w-.18,.09,Math.max(1,length-.55),roadMedianGrass,false);
+  for(let z=a+5;z<b-3;z+=10)box(roadGroup,x,.48,z,.82,.58,.9,roadMedianBush,false);
+  buildingColliders.push({minX:x-w/2-.12,maxX:x+w/2+.12,minZ:a,maxZ:b});
+ }
+}
+function addHorizontalRoad(z,start,end,widthOverride=null){
+ const spec=getRoadSpec('horizontal',z,widthOverride);
+ const half=spec.carriagewayWidth/2,sidewalkOffset=spec.totalWidth/2-spec.sidewalkWidth/2;
+ const crossings=getRoadCrossings('horizontal',z,start,end);
+ box(roadGroup,(start+end)/2,-.09,z,end-start,.18,spec.carriagewayWidth,asphalt,false);
+ const sidewalks=splitAtCrossings(start,end,crossings,.28);
+ for(const [a,b] of sidewalks){
+  const length=b-a;
+  for(const side of [-1,1]){
+   box(roadGroup,(a+b)/2,.035,z+side*sidewalkOffset,length,.07,spec.sidewalkWidth,sidewalk,false);
+   box(roadGroup,(a+b)/2,.09,z+side*(half+.11),length,.18,spec.curbWidth,roadCurbMaterial,false);
+  }
+ }
+ const markings=splitAtCrossings(start,end,crossings,.15);
+ for(const [a,b] of markings){
+  const length=b-a;
+  for(const side of [-1,1])box(roadGroup,(a+b)/2,.018,z+side*(half-ROAD_DESIGN.markings.edgeInset),length,.03,.11,white,false);
+  if(!spec.isAvenue)for(const side of [-1,1])box(roadGroup,(a+b)/2,.02,z+side*.19,length,.035,.11,yellow,false);
+ }
+ if(spec.isAvenue)addMedianHorizontal(z,start,end,crossings,spec);
+}
+function addVerticalRoad(x,start,end,widthOverride=null){
+ const spec=getRoadSpec('vertical',x,widthOverride);
+ const half=spec.carriagewayWidth/2,sidewalkOffset=spec.totalWidth/2-spec.sidewalkWidth/2;
+ const crossings=getRoadCrossings('vertical',x,start,end);
+ box(roadGroup,x,-.09,(start+end)/2,spec.carriagewayWidth,.18,end-start,asphalt,false);
+ const sidewalks=splitAtCrossings(start,end,crossings,.28);
+ for(const [a,b] of sidewalks){
+  const length=b-a;
+  for(const side of [-1,1]){
+   box(roadGroup,x+side*sidewalkOffset,.035,(a+b)/2,spec.sidewalkWidth,.07,length,sidewalk,false);
+   box(roadGroup,x+side*(half+.11),.09,(a+b)/2,spec.curbWidth,.18,length,roadCurbMaterial,false);
+  }
+ }
+ const markings=splitAtCrossings(start,end,crossings,.15);
+ for(const [a,b] of markings){
+  const length=b-a;
+  for(const side of [-1,1])box(roadGroup,x+side*(half-ROAD_DESIGN.markings.edgeInset),.018,(a+b)/2,.11,.03,length,white,false);
+  if(!spec.isAvenue)for(const side of [-1,1])box(roadGroup,x+side*.19,.02,(a+b)/2,.11,.035,length,yellow,false);
+ }
+ if(spec.isAvenue)addMedianVertical(x,start,end,crossings,spec);
+}
+for(const z of roadLines)if(!isAvenue('horizontal',z))addHorizontalRoad(z,-170,170);
+for(const x of roadLines)if(!isAvenue('vertical',x))addVerticalRoad(x,-170,170);
+for(const avenue of CITY_PLAN.roads.avenues){
+ if(avenue.axis==='horizontal')addHorizontalRoad(avenue.coordinate,-170,170,avenue.width);
+ else addVerticalRoad(avenue.coordinate,-170,170,avenue.width);
+}
+for(const link of CITY_PLAN.roads.connectors){
+ if(link.axis==='horizontal')addHorizontalRoad(link.coordinate,link.start,link.end,link.width);
+ else addVerticalRoad(link.coordinate,link.start,link.end,link.width);
+}
+// Zebra crossings at primary avenues, efficiently rendered as one instanced batch.
+const zebraMatrices=[],zebraDummy=new THREE.Object3D();
+const zebraGeometry=new THREE.BoxGeometry(ROAD_DESIGN.markings.crosswalkBarWidth,.035,ROAD_DESIGN.avenue.carriagewayWidth-.15);
+function queueZebraCrossing(axis,roadCoordinate,center){
+ for(let i=-3;i<=3;i++){
+  const along=center+i*ROAD_DESIGN.markings.crosswalkGap;
+  zebraDummy.position.set(axis==='horizontal'?along:roadCoordinate,.027,axis==='horizontal'?roadCoordinate:along);
+  zebraDummy.rotation.set(0,axis==='horizontal'?0:Math.PI/2,0);
+  zebraDummy.scale.set(1,1,1);zebraDummy.updateMatrix();zebraMatrices.push(zebraDummy.matrix.clone());
+ }
+}
+for(const avenue of CITY_PLAN.roads.avenues){
+ const perpendicular=avenue.axis==='horizontal'?'vertical':'horizontal';
+ const crossings=[...roadLines,...CITY_PLAN.roads.connectors.filter(c=>c.axis===perpendicular).map(c=>c.coordinate)].filter(c=>c>=-170&&c<=170);
+ for(const crossing of [...new Set(crossings)]){
+  const otherSpec=getRoadSpec(perpendicular,crossing),offset=otherSpec.totalWidth/2+4.0;
+  queueZebraCrossing(avenue.axis,avenue.coordinate,crossing-offset);
+  queueZebraCrossing(avenue.axis,avenue.coordinate,crossing+offset);
+ }
+}
+if(zebraMatrices.length){
+ const zebraBatch=new THREE.InstancedMesh(zebraGeometry,white,zebraMatrices.length);
+ zebraBatch.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+ zebraMatrices.forEach((matrix,index)=>zebraBatch.setMatrixAt(index,matrix));
+ zebraBatch.instanceMatrix.needsUpdate=true;zebraBatch.computeBoundingSphere();roadGroup.add(zebraBatch);
+}
+// Avenue names are street signs placed on pavement, away from moving vehicles.
+function addRoadNameSign(label,x,z,rotation=0){
+ const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
+ const post=mat(0x354149),panel=mat(0x17475b);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.065,.085,3.55,7),post);pole.position.y=1.78;group.add(pole);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;
+ const c=canvas.getContext('2d');c.fillStyle='#153f53';c.fillRect(0,0,512,96);
+ c.strokeStyle='#e7c68e';c.lineWidth=7;c.strokeRect(4,4,504,88);
+ c.fillStyle='#fff4dc';c.font='bold 43px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(label,256,50);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(5.2,.98),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));
+ face.position.y=3.45;face.rotation.y=rotation;group.add(face);
+ box(group,0,2.88,0,5.35,.12,.16,panel,false);
+}
+for(const avenue of CITY_PLAN.roads.avenues){
+ if(avenue.axis==='horizontal'){
+  const z=avenue.coordinate+getSidewalkOffset('horizontal',avenue.coordinate);
+  addRoadNameSign(avenue.name,-145,z,0);
+ }else{
+  const x=avenue.coordinate+getSidewalkOffset('vertical',avenue.coordinate);
+  addRoadNameSign(avenue.name,x,-145,Math.PI/2);
+ }
+}
 let seed=27;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
 const cityBlocks=[];
 for(let ix=-5;ix<=4;ix++)for(let iz=-5;iz<=4;iz++){
@@ -275,7 +431,7 @@ function queueFacadeInstance(list,x,y,z){
 const parkTreeGeometry=new THREE.SphereGeometry(1.15,10,8),parkTreeMaterial=mat(0x58744d),parkTrunkMaterial=mat(0x806044),parkGroundMaterials=[mat(0x79936a),mat(0x88a071)],parkPathMaterial=mat(0xc8b995);
 function buildPocketPark(block){
  const x=block.x,z=block.z,grass=parkGroundMaterials[(Math.abs(block.x+block.z)/30)%2|0];
- box(scene,x,-.055,z,14,.12,14,grass,false);
+ box(scene,x,-.055,z,12,.12,12,grass,false);
  box(scene,x,.012,z,1.5,.035,14,parkPathMaterial,false);box(scene,x,.012,z,14,.035,1.5,parkPathMaterial,false);
  for(const dx of [-5,5])for(const dz of [-5,5]){
   box(scene,x+dx,.9,z+dz,.35,1.8,.35,parkTrunkMaterial,false);
@@ -293,7 +449,7 @@ for(const block of cityBlocks){
  const profile=buildingProfiles[block.use]||buildingProfiles.mixed;
  const w=profile.minW+rand()*(profile.maxW-profile.minW),d=profile.minD+rand()*(profile.maxD-profile.minD),h=profile.minH+rand()*(profile.maxH-profile.minH);
  const bx=cx+(rand()-.5)*.8,bz=cz+(rand()-.5)*.8;
- box(scene,bx,-.015,bz,14,.22,14,sidewalk,false);
+ box(scene,bx,-.015,bz,12,.22,12,sidewalk,false);
  const palette=block.district.palette,bm=mat(palette[Math.floor(rand()*palette.length)]);
  box(scene,bx,h/2,bz,w,h,d,bm);
  box(scene,bx,h+.18,bz,w*.78,.36,d*.78,mat(0x737b7b));
@@ -570,7 +726,19 @@ function addTrafficCar(axis,lane,position,direction,colorIndex,speed){
  scene.add(v);
  trafficCars.push({mesh:v,axis,lane,direction,cruiseSpeed:speed,speed:0,acceleration:5.5,braking:8});
 }
-for(let i=0;i<12;i++){const road=roadLines[(i%7)+2],dir=i%2?1:-1;if(i%2===0)addTrafficCar('x',road+(i%4<2?-3.1:3.1),-150+((i*47)%300),dir,i,5.5+(i%4)*1.15);else addTrafficCar('z',road+(i%4<2?-3.1:3.1),-150+((i*53)%300),dir,i,5+(i%3)*1.25)}
+for(let i=0;i<12;i++){
+ const road=roadLines[(i%7)+2],dir=i%2?1:-1;
+ if(i%2===0)addTrafficCar('x',getTrafficLaneCoordinate('x',road,dir),-150+((i*47)%300),dir,i,5.5+(i%4)*1.15);
+ else addTrafficCar('z',getTrafficLaneCoordinate('z',road,dir),-150+((i*53)%300),dir,i,5+(i%3)*1.25);
+}
+for(let i=0;i<CITY_PLAN.roads.avenues.length;i++){
+ const avenue=CITY_PLAN.roads.avenues[i],axis=avenue.axis==='horizontal'?'x':'z';
+ for(const direction of [-1,1]){
+  const lane=getTrafficLaneCoordinate(axis,avenue.coordinate,direction);
+  const position=-115+i*31+(direction>0?0:14);
+  addTrafficCar(axis,lane,position,direction,12+i*2+(direction>0?0:1),6.2+(i%2)*.7);
+ }
+}
 // Peões simples a circular nos passeios.
 const pedestrians=[],pedestrianHeadGeometry=new THREE.SphereGeometry(.19,10,8),pedestrianLimbGeometry=new THREE.BoxGeometry(.16,.65,.18),skinMats=[mat(0xb87959),mat(0xd49a76),mat(0x8e624e),mat(0xe0b18b)],clothes=[mat(0x315c78),mat(0x9b514c),mat(0x47745f),mat(0xc1a05b),mat(0x5b526e)];
 function addPedestrian(x,z,axis,dir,index){
@@ -585,7 +753,11 @@ function addPedestrian(x,z,axis,dir,index){
  g.position.set(x,0,z);scene.add(g);
  pedestrians.push({mesh:g,axis,dir,speed:.65+(index%3)*.18,origin:axis==='x'?x:z,range:5+(index%4),phase:index,legL,legR,armL,armR});
 }
-for(let i=0;i<24;i++){const road=roadLines[(i%7)+2],side=i%2?1:-1;if(i%2===0)addPedestrian(-145+(i*19)%285,road+side*9,'x',i%4<2?1:-1,i);else addPedestrian(road+side*9,-145+(i*23)%285,'z',i%4<2?1:-1,i)}
+for(let i=0;i<24;i++){
+ const road=roadLines[(i%7)+2],side=i%2?1:-1;
+ if(i%2===0)addPedestrian(-145+(i*19)%285,road+side*getSidewalkOffset('horizontal',road),'x',i%4<2?1:-1,i);
+ else addPedestrian(road+side*getSidewalkOffset('vertical',road),-145+(i*23)%285,'z',i%4<2?1:-1,i);
+}
 for(let i=0;i<6;i++)addPedestrian(-125+i*48,-143,'x',i%2?1:-1,24+i);
 // Candeeiros com luzes reais, ativadas no modo noturno.
 const streetLamps=[],lampLights=[];
@@ -597,16 +769,25 @@ function addStreetLamp(x,z){
  const light=new THREE.PointLight(0xffc879,0,17,2);light.position.set(x+1.2,5.1,z);scene.add(light);
  streetLamps.push(bulb);lampLights.push(light);
 }
-for(const z of [-120,-60,0,60,120])for(const x of [-120,-60,0,60,120])if((x+z)%120===0)addStreetLamp(x+7,z+7);
+for(const z of [-120,-60,0,60,120])for(const x of [-120,-60,0,60,120])if((x+z)%120===0){
+ addStreetLamp(x+getSidewalkOffset('vertical',x),z+getSidewalkOffset('horizontal',z));
+}
 // Semáforos coordenados: verde alternado para os dois eixos, com transição amarela.
 const signals=[],signalControllers=[],trafficLensGeometry=new THREE.SphereGeometry(.14,10,8);
-function addTrafficSignal(x,z,orientation=0){
+function addTrafficSignal(x,z,orientation=0,controllerX=x,controllerZ=z){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=orientation;scene.add(g);
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,4.1,7),mat(0x39434a));pole.position.set(0,2.05,0);g.add(pole);box(g,0,4.25,0,.55,1.25,.42,dark,false);
  const lenses=[0xff3d36,0xffc34e,0x42d77a].map((c,i)=>{const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.08});const o=new THREE.Mesh(trafficLensGeometry,m);o.position.set(0,4.62-i*.37,.23);g.add(o);return m});
- signals.push(lenses);signalControllers.push({x:x-5,z:z-5,axis:orientation===0?'x':'z',offset:signalControllers.length*.65,lenses});
+ signals.push(lenses);signalControllers.push({x:controllerX,z:controllerZ,axis:orientation===0?'x':'z',offset:signalControllers.length*.65,lenses});
 }
-for(const [x,z] of [[-60,-60],[0,-60],[60,-60],[-60,0],[0,0],[60,0],[-60,60],[0,60],[60,60]])addTrafficSignal(x+5,z+5,(x+z)%120===0?0:Math.PI/2);
+for(const [x,z] of [[-60,-60],[0,-60],[60,-60],[-60,0],[0,0],[60,0],[-60,60],[0,60],[60,60]]){
+ const sx=x+getSidewalkOffset('vertical',x),sz=z+getSidewalkOffset('horizontal',z);
+ addTrafficSignal(sx,sz,(x+z)%120===0?0:Math.PI/2,x,z);
+}
+for(const [x,z] of [[0,-120],[90,-120],[90,60]]){
+ const sx=x+getSidewalkOffset('vertical',x),sz=z+getSidewalkOffset('horizontal',z);
+ addTrafficSignal(sx,sz,0,x,z);
+}
 let nightMode=false,cityClock=0;
 function toggleNight(){nightMode=!nightMode;scene.background.set(nightMode?0x101d32:0x9aa99f);scene.fog.color.set(nightMode?0x101d32:0x9aa99f);sky.visible=!nightMode;sun.intensity=nightMode?.38:3.2;hemi.intensity=nightMode?.42:1.8;renderer.toneMappingExposure=nightMode?.86:1.18;streetLamps.forEach(m=>m.emissiveIntensity=nightMode?1.8:0);lampLights.forEach(l=>l.intensity=nightMode?1.7:0);toast(nightMode?'NOITE EM VICE CITY':'DIA EM VICE CITY')}
 function getSignalPhase(offset=0){
@@ -924,12 +1105,22 @@ function getRoadRoute(from,to){
 function routeLength(points){let d=0;for(let i=1;i<points.length;i++)d+=points[i].distanceTo(points[i-1]);return Math.round(d)}
 function drawMap(){
  ctx.clearRect(0,0,300,300);ctx.fillStyle='#1b3038';ctx.fillRect(0,0,300,300);
- ctx.fillStyle='#56636a';for(const n of roadLines){const p=150+n*MAP_SCALE;ctx.fillRect(p-4,0,8,300);ctx.fillRect(0,p-4,300,8)}
- for(const link of CITY_PLAN.roads.connectors){
-  if(link.axis==='horizontal')ctx.fillRect(150+link.start*MAP_SCALE,150+link.coordinate*MAP_SCALE-4,(link.end-link.start)*MAP_SCALE,8);
-  else ctx.fillRect(150+link.coordinate*MAP_SCALE-4,150+link.start*MAP_SCALE,8,(link.end-link.start)*MAP_SCALE);
- }
- ctx.fillStyle='#36899b';ctx.fillRect(0,0,300,24);ctx.fillStyle='#d4b88d';ctx.fillRect(0,24,300,5);
+ ctx.fillStyle='#56636a';
+for(const n of roadLines){
+ if(!isAvenue('vertical',n)){const w=Math.max(5,Math.round(ROAD_DESIGN.secondary.totalWidth*MAP_SCALE)),p=150+n*MAP_SCALE;ctx.fillRect(p-w/2,0,w,300)}
+ if(!isAvenue('horizontal',n)){const w=Math.max(5,Math.round(ROAD_DESIGN.secondary.totalWidth*MAP_SCALE)),p=150+n*MAP_SCALE;ctx.fillRect(0,p-w/2,300,w)}
+}
+for(const avenue of CITY_PLAN.roads.avenues){
+ const w=Math.max(5,Math.round(avenue.width*MAP_SCALE));ctx.fillStyle=avenue.role==='coastal'?'#71818a':'#687983';
+ if(avenue.axis==='horizontal')ctx.fillRect(0,150+avenue.coordinate*MAP_SCALE-w/2,300,w);
+ else ctx.fillRect(150+avenue.coordinate*MAP_SCALE-w/2,0,w,300);
+}
+for(const link of CITY_PLAN.roads.connectors){
+ const w=Math.max(5,Math.round((link.width||ROAD_DESIGN.secondary.totalWidth)*MAP_SCALE));
+ if(link.axis==='horizontal')ctx.fillRect(150+link.start*MAP_SCALE,150+link.coordinate*MAP_SCALE-w/2,(link.end-link.start)*MAP_SCALE,w);
+ else ctx.fillRect(150+link.coordinate*MAP_SCALE-w/2,150+link.start*MAP_SCALE,w,(link.end-link.start)*MAP_SCALE);
+}
+ctx.fillStyle='#36899b';ctx.fillRect(0,0,300,24);ctx.fillStyle='#d4b88d';ctx.fillRect(0,24,300,5);
  const mapPoints=CITY_PLAN.pointsOfInterest;
  mapPoints.forEach(p=>{
   const active=missionStarted&&!missionDone&&Number.isInteger(p.missionIndex)&&p.missionIndex===checkpointIndex;
