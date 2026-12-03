@@ -635,7 +635,7 @@ function buildArchitecturalBlock(block,index){
  const palette=block.district.palette,bm=mat(palette[Math.floor(rand()*palette.length)]);
  const baseTrim=mat(0xe9dfcd,.72),capMat=mat(0x737b7b);
  // A full block apron creates a consistent frontage but stays behind the new curb line.
- box(scene,block.x,-.015,block.z,Math.min(12,availableW+.75),.22,Math.min(12,availableD+.75),sidewalk,false);
+ box(scene,block.x,-.015,block.z,Math.min(12,availableW),.22,Math.min(12,availableD),sidewalk,false);
  box(scene,bx,h/2,bz,w,h,d,bm);
  box(scene,bx,.62,bz,w+.12,1.24,d+.12,mat(0x9c9b8e),false);
  box(scene,bx,h+.16,bz,w*.86,.32,d*.86,capMat,false);
