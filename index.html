@@ -77,7 +77,8 @@ body.in-interior #mapwrap,body.in-interior #gps-label,body.in-interior #mission,
 <div id="phone-hint">[ P ] TELEMÓVEL</div><div id="phone"><div class="phone-top"><span>VICE MOBILE</span><span>●●● 4G</span></div><div class="phone-time">09:41</div><div class="phone-card"><small>MENSAGENS</small><b>Tommy — novo trabalho</b><p>Passa pelo Café Sunset. Tenho uma entrega para ti.</p></div><div class="phone-card"><small>CONTACTOS</small><b>Serviços da cidade</b><p>Sem chamadas recentes.</p></div><div class="phone-foot">P PARA FECHAR</div></div>
 <div id="gps-label"><span>GPS</span><b id="gps-distance">SEM DESTINO</b></div>
 <div id="mapwrap"><div id="map-title"><span>MAPA</span><b id="map-area">SUNSET DISTRICT</b></div><canvas id="map" width="300" height="300"></canvas></div>
-<div id="locations"><h3>LOCAIS IMPORTANTES</h3><p>🏠 <b>APARTAMENTO</b><small>East Bay · coordenadas 135, 123 · tecla H à entrada</small></p><p>🚗 <b>GARAGEM / OFICINA</b><small>Sunset District · tecla G para escolher carro · I para entrar na oficina</small></p><p>☕ <b>CAFÉ SUNSET</b><small>Centro · entrada lateral · tecla I para entrar</small></p><small>L para fechar · M para ampliar o mapa · I para interiores</small></div>
+<div id="locations"><h3>LOCAIS IMPORTANTES</h3><p>🏠 <b>APARTAMENTO</b><small>East Bay · coordenadas 135, 123 · tecla H à entrada</small></p>
+<p>🌴 <b>BAIRROS</b><small>Downtown · Midtown · Sunset District · East Bay · Westside · Oceanfront · Marina District</small></p><p>🚗 <b>GARAGEM / OFICINA</b><small>Sunset District · tecla G para escolher carro · I para entrar na oficina</small></p><p>☕ <b>CAFÉ SUNSET</b><small>Centro · entrada lateral · tecla I para entrar</small></p><small>L para fechar · M para ampliar o mapa · I para interiores</small></div>
 <div id="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER / CONDUZIR<br><kbd>SHIFT</kbd> CORRER &nbsp; <kbd>E</kbd> ENTRAR / SAIR<br><kbd>R</kbd> REPOSICIONAR &nbsp; <kbd>F</kbd> MISSÃO<br><kbd>V</kbd> CÂMARA &nbsp; <kbd>M</kbd> MAPA &nbsp; <kbd>P</kbd> TELEMÓVEL &nbsp; <kbd>N</kbd> DIA/NOITE &nbsp; <kbd>G</kbd> GARAGEM &nbsp; <kbd>C</kbd> PINTURA<br><kbd>H</kbd> APARTAMENTO &nbsp; <kbd>I</kbd> INTERIORES &nbsp; <kbd>J</kbd> TRABALHO EXTRA<br><kbd>K</kbd> GUARDAR VEÍCULO &nbsp; <kbd>O</kbd> CARREGAR VEÍCULO &nbsp; <kbd>L</kbd> LOCAIS &nbsp; <kbd>Q</kbd> GRÁFICOS</div>
 <div id="touch-controls" aria-label="Controlos táteis">
  <div class="touch-pad" aria-label="Movimento">
@@ -95,7 +96,7 @@ body.in-interior #mapwrap,body.in-interior #gps-label,body.in-interior #mission,
 <div id="workshop-panel" class="interior-panel"><h3>OFICINA SUNSET</h3><p>Melhora o teu veículo. As melhorias ficam guardadas neste dispositivo e aplicam-se à tua condução.</p><button id="buy-engine" type="button" data-buy="engine">MOTOR AFINADO<span>Mais aceleração e velocidade · € 450</span></button><button id="buy-handling" type="button" data-buy="handling">DIREÇÃO E SUSPENSÃO<span>Direção mais rápida · € 350</span></button><button id="buy-paint" type="button" data-buy="paint">PINTURA PREMIUM<span>Cor exclusiva para o veículo · € 150</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DA OFICINA · I</button></div>
 <div id="cafe-panel" class="interior-panel"><h3>CAFÉ SUNSET</h3><p>Faz uma pausa antes de voltares às ruas de Vice City.</p><button id="buy-coffee" type="button">COMPRAR CAFÉ<span>Recupera toda a resistência · € 15</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DO CAFÉ · I</button></div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 14.0 · CITY LIFE & ECONOMY</p></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 15.0 · URBAN MASTERPLAN</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -182,38 +183,118 @@ function getBoxGeometry(w,h,d){
  return geometry;
 }
 function box(parent,x,y,z,w,h,d,material,shadow=true){const o=new THREE.Mesh(getBoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
+
+/* VICE CITY MASTERPLAN — bairros, avenidas, ligações, quarteirões e POIs. */
+const CITY_PLAN={
+ bounds:{minX:-230,maxX:166,minZ:-210,maxZ:166},
+ vehicleBounds:{minX:-228,maxX:164,minZ:-152,maxZ:164},
+ roads:{
+  grid:Array.from({length:11},(_,i)=>(i-5)*30),
+  connectors:[
+   {id:'hospital-link',axis:'horizontal',coordinate:103,start:-230,end:-150},
+   {id:'stadium-link',axis:'horizontal',coordinate:-60,start:-230,end:-150},
+   {id:'west-arterial',axis:'vertical',coordinate:-220,start:-130,end:110}
+  ],
+  avenues:[
+   {id:'ocean-drive',name:'OCEAN DRIVE',axis:'horizontal',coordinate:-120,role:'coastal'},
+   {id:'sunset-boulevard',name:'SUNSET BOULEVARD',axis:'horizontal',coordinate:60,role:'primary'},
+   {id:'central-avenue',name:'CENTRAL AVENUE',axis:'vertical',coordinate:0,role:'primary'},
+   {id:'east-bay-drive',name:'EAST BAY DRIVE',axis:'vertical',coordinate:90,role:'primary'}
+  ],
+  westAccess:{verticalX:-220,hospitalZ:103,hospitalGridZ:90,stadiumZ:-60,stadiumGridZ:-60}
+ },
+ districts:[
+  {id:'westside',name:'WESTSIDE',bounds:{minX:-230,maxX:-160,minZ:-210,maxZ:166},character:'Civic quarter',blockUses:['civic'],palette:[0xd8dedb,0xb9c8c8,0xe5d6c1]},
+  {id:'oceanfront',name:'OCEANFRONT',bounds:{minX:-160,maxX:75,minZ:-210,maxZ:-120},character:'Beach hotels and coastal retail',blockUses:['hotel','waterfront','hotel','pocket-park'],palette:[0xe7c6a9,0xd9a9a0,0xf0dcb5,0xa9c5c2]},
+  {id:'marina',name:'MARINA DISTRICT',bounds:{minX:75,maxX:166,minZ:-210,maxZ:-120},character:'Marina and waterfront',blockUses:['waterfront','hotel','pocket-park'],palette:[0xd9d3c4,0xb8c9c7,0xe4c8aa]},
+  {id:'midtown',name:'MIDTOWN',bounds:{minX:-160,maxX:-75,minZ:-120,maxZ:166},character:'Residential and local commerce',blockUses:['residential','residential','mixed-use','retail'],palette:[0xd6bda8,0xc3d0c8,0xd8c9b8,0xaec1c0]},
+  {id:'downtown',name:'DOWNTOWN',bounds:{minX:-75,maxX:75,minZ:-120,maxZ:75},character:'Commercial and business core',blockUses:['office','mixed-use','commercial','office','retail'],palette:[0xb8c5c8,0x9eb3bc,0xd8c6ae,0xc4b9b1]},
+  {id:'sunset',name:'SUNSET DISTRICT',bounds:{minX:-75,maxX:75,minZ:75,maxZ:166},character:'Residential avenues and neighbourhood parks',blockUses:['residential','residential','pocket-park','retail'],palette:[0xe1c6a9,0xd1b5a0,0xb6c9bf,0xe5d7bc]},
+  {id:'eastbay',name:'EAST BAY',bounds:{minX:75,maxX:166,minZ:-120,maxZ:166},character:'Residential waterfront and services',blockUses:['residential','residential','pocket-park','retail'],palette:[0xc3d1c9,0xd8c3ad,0xadc2c4,0xe3d6c4]}
+ ],
+ reservedBlocks:[
+  {id:'motel',x:-15,z:-45},{id:'cafe',x:45,z:-45},{id:'market',x:45,z:45},
+  {id:'apartment',x:135,z:135},{id:'starting-plaza',x:15,z:15}
+ ],
+ pointsOfInterest:[
+  {id:'cafe',name:'CAFÉ SUNSET',x:45,z:-45,category:'food',color:'#ffbd72',missionIndex:0},
+  {id:'motel',name:'MOTEL OCEAN',x:-15,z:-45,category:'hotel',color:'#ffbd72',missionIndex:1},
+  {id:'market',name:'MERCADO CENTRAL',x:45,z:45,category:'shop',color:'#d7b45d',missionIndex:2},
+  {id:'hospital',name:'HOSPITAL',x:-190,z:75,category:'service',color:'#8ed1df'},
+  {id:'marina',name:'MARINA',x:105,z:-183,category:'waterfront',color:'#8ed1df'},
+  {id:'stadium',name:'ESTÁDIO',x:-190,z:-90,category:'sports',color:'#8ed1df'},
+  {id:'garage',name:'GARAGEM / OFICINA',x:15,z:23,category:'vehicle',color:'#f0c64e'},
+  {id:'apartment',name:'APARTAMENTO',x:135,z:123,category:'home',color:'#8ed1df'}
+ ]
+};
+function getCityDistrict(x,z){
+ const district=CITY_PLAN.districts.find(d=>x>=d.bounds.minX&&x<d.bounds.maxX&&z>=d.bounds.minZ&&z<d.bounds.maxZ);
+ return district||CITY_PLAN.districts.find(d=>d.id==='downtown');
+}
 const roadGroup=new THREE.Group();scene.add(roadGroup);
-const roadLines=[];for(let n=-5;n<=5;n++)roadLines.push(n*30);
-// Sem cortes na grelha principal: os recintos ficam fora dela e recebem acessos próprios.
+const roadLines=CITY_PLAN.roads.grid;
 const campusRoadCuts=[];
 function roadIntervals(a,b,c,d){const out=[];if(c>a)out.push([a,Math.min(c,b)]);if(d<b)out.push([Math.max(d,a),b]);return out.filter(p=>p[1]-p[0]>1)}
 function addHorizontalRoad(z,a,b){box(roadGroup,(a+b)/2,-.09,z,b-a,.18,14,asphalt,false);box(roadGroup,(a+b)/2,.012,z,b-a,.025,.16,yellow,false);for(let x=Math.ceil(a/10)*10;x<b;x+=10){box(roadGroup,x,.014,z-3.5,4,.025,.13,white,false);box(roadGroup,x,.014,z+3.5,4,.025,.13,white,false)}}
 function addVerticalRoad(x,a,b){box(roadGroup,x,-.09,(a+b)/2,14,.18,b-a,asphalt,false);box(roadGroup,x,.012,(a+b)/2,.16,.025,b-a,yellow,false);for(let z=Math.ceil(a/10)*10;z<b;z+=10){box(roadGroup,x-3.5,.014,z,.13,.025,4,white,false);box(roadGroup,x+3.5,.014,z,.13,.025,4,white,false)}}
 for(const z of roadLines){let parts=[[-170,170]];for(const c of campusRoadCuts)if(z>=c.minZ-7&&z<=c.maxZ+7)parts=parts.flatMap(([a,b])=>roadIntervals(a,b,c.minX-7,c.maxX+7));for(const [a,b] of parts)addHorizontalRoad(z,a,b)}
 for(const x of roadLines){let parts=[[-170,170]];for(const c of campusRoadCuts)if(x>=c.minX-7&&x<=c.maxX+7)parts=parts.flatMap(([a,b])=>roadIntervals(a,b,c.minZ-7,c.maxZ+7));for(const [a,b] of parts)addVerticalRoad(x,a,b)}
-// Acessos dedicados ao hospital e ao estádio, ligados à malha principal.
-addHorizontalRoad(103,-230,-150);addHorizontalRoad(-60,-230,-150);addVerticalRoad(-220,-130,110);
-// Pavements and properly aligned city blocks: buildings sit BETWEEN roads, never on road surfaces.
+for(const link of CITY_PLAN.roads.connectors){
+ if(link.axis==='horizontal')addHorizontalRoad(link.coordinate,link.start,link.end);
+ else addVerticalRoad(link.coordinate,link.start,link.end);
+}
 const buildingColliders=[];
 let seed=27;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
-const buildingMats=[mat(0xe5c9a6),mat(0xd6a98e),mat(0xc5d2cb),mat(0xe9d9b9),mat(0xb6c7c5),mat(0xd8b8c2),mat(0xaaaeb1)];
+const cityBlocks=[];
+for(let ix=-5;ix<=4;ix++)for(let iz=-5;iz<=4;iz++){
+ const x=ix*30+15,z=iz*30+15;
+ if(z< -158)continue;
+ if(CITY_PLAN.reservedBlocks.some(lot=>Math.abs(lot.x-x)<1&&Math.abs(lot.z-z)<1))continue;
+ if(Math.abs(x+190)<30&&Math.abs(z-75)<30)continue;
+ if(Math.abs(x+190)<30&&Math.abs(z+90)<30)continue;
+ const district=getCityDistrict(x,z),uses=district.blockUses;
+ const use=uses[Math.abs((ix+5)*7+(iz+5)*11)%uses.length];
+ cityBlocks.push({id:district.id+'-'+ix+'-'+iz,x,z,districtId:district.id,district,use});
+}
+const buildingProfiles={
+ office:{minW:10.2,maxW:13,minD:10,maxD:13,minH:23,maxH:38},
+ mixed:{minW:9.2,maxW:12,minD:9,maxD:12,minH:13,maxH:26},
+ 'mixed-use':{minW:9.2,maxW:12,minD:9,maxD:12,minH:13,maxH:26},
+ commercial:{minW:9,maxW:12.5,minD:8.5,maxD:12,minH:9,maxH:18},
+ retail:{minW:8.5,maxW:11.5,minD:8,maxD:11,minH:7.5,maxH:15},
+ residential:{minW:8.5,maxW:11.5,minD:8.5,maxD:11.5,minH:8,maxH:19},
+ hotel:{minW:10,maxW:13,minD:9.5,maxD:13,minH:13,maxH:25},
+ waterfront:{minW:9,maxW:12.5,minD:8.5,maxD:12,minH:8,maxH:17}
+};
 const facadeInstances={windows:[],sills:[],lintels:[]},facadeDummy=new THREE.Object3D();
 const facadeSillMaterial=mat(0x858b89),facadeLintelMaterial=mat(0xe5ded0);
 function queueFacadeInstance(list,x,y,z){
  facadeDummy.position.set(x,y,z);facadeDummy.rotation.set(0,0,0);facadeDummy.scale.set(1,1,1);
  facadeDummy.updateMatrix();list.push(facadeDummy.matrix.clone());
 }
-for(let ix=-5;ix<=4;ix++)for(let iz=-5;iz<=4;iz++){
- const cx=ix*30+15,cz=iz*30+15;if(cz<-158)continue;
- if([[-15,-45],[45,-45],[45,45],[105,-165],[135,135]].some(([x,z])=>cx===x&&cz===z))continue;
- // Leave the starting square open and keep a clear waterfront promenade.
- if(Math.abs(cx)<16&&Math.abs(cz)<16)continue;
- if(Math.abs(cx+190)<30&&Math.abs(cz-75)<30)continue;
- if(Math.abs(cx+190)<30&&Math.abs(cz+90)<30)continue;
- const w=7.5+rand()*1.8,d=7.5+rand()*1.8,h=8+rand()*25;
+const parkTreeGeometry=new THREE.SphereGeometry(1.15,10,8),parkTreeMaterial=mat(0x58744d),parkTrunkMaterial=mat(0x806044),parkGroundMaterials=[mat(0x79936a),mat(0x88a071)],parkPathMaterial=mat(0xc8b995);
+function buildPocketPark(block){
+ const x=block.x,z=block.z,grass=parkGroundMaterials[(Math.abs(block.x+block.z)/30)%2|0];
+ box(scene,x,-.055,z,15.2,.12,15.2,grass,false);
+ box(scene,x,.012,z,1.5,.035,14,parkPathMaterial,false);box(scene,x,.012,z,14,.035,1.5,parkPathMaterial,false);
+ for(const dx of [-5,5])for(const dz of [-5,5]){
+  box(scene,x+dx,.9,z+dz,.35,1.8,.35,parkTrunkMaterial,false);
+  const canopy=new THREE.Mesh(parkTreeGeometry,parkTreeMaterial);canopy.position.set(x+dx,2.4,z+dz);canopy.castShadow=true;scene.add(canopy);
+ }
+ for(const dx of [-4,4]){
+  box(scene,x+dx,.48,z+1.9,1.8,.12,.55,mat(0x8b684b),false);
+  box(scene,x+dx,.72,z+1.65,.12,.48,.12,mat(0x343e43),false);
+  box(scene,x+dx,.72,z+2.15,.12,.48,.12,mat(0x343e43),false);
+ }
+}
+for(const block of cityBlocks){
+ const cx=block.x,cz=block.z;
+ if(block.use==='pocket-park'){buildPocketPark(block);continue}
+ const profile=buildingProfiles[block.use]||buildingProfiles.mixed;
+ const w=profile.minW+rand()*(profile.maxW-profile.minW),d=profile.minD+rand()*(profile.maxD-profile.minD),h=profile.minH+rand()*(profile.maxH-profile.minH);
  const bx=cx+(rand()-.5)*.8,bz=cz+(rand()-.5)*.8;
- box(scene,bx,-.015,bz,13,.22,13,sidewalk,false);
- const bm=buildingMats[Math.floor(rand()*buildingMats.length)];
+ box(scene,bx,-.015,bz,15.2,.22,15.2,sidewalk,false);
+ const palette=block.district.palette,bm=mat(palette[Math.floor(rand()*palette.length)]);
  box(scene,bx,h/2,bz,w,h,d,bm);
  box(scene,bx,h+.18,bz,w*.78,.36,d*.78,mat(0x737b7b));
  for(let yy=2.4;yy<h-1;yy+=2.8)for(let xx=-w/2+1;xx<w/2-.4;xx+=1.8){
@@ -772,10 +853,11 @@ if(workshopUpgrades.paint){
 function startMission(){if(!missionStarted){missionStarted=true;updateObjective();toast('MISSÃO ACEITE: '+missions[0].title);return;}if(missionDone){toast('JÁ CONCLUÍSTE OS TRABALHOS INICIAIS');return;}toast('MISSÃO ATIVA: '+missions[checkpointIndex].target)}
 const playButton=document.querySelector('#play');playButton.addEventListener('click',e=>{e.preventDefault();start()});playButton.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')start()});document.querySelector('#again').onclick=()=>document.querySelector('#complete').style.display='none';
 function overlapsBuilding(x,z,r=1.2){return buildingColliders.some(b=>x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)}
-function carOutOfBounds(x,z){return x< -228||x>164||z< -152||z>164}
+function carOutOfBounds(x,z){const b=CITY_PLAN.vehicleBounds;return x<b.minX||x>b.maxX||z<b.minZ||z>b.maxZ}
 function inMarinaBasin(x,z,r=0){return x+r>=78&&x-r<=132&&z+r>=-198&&z-r<=-158}
 function collides(x,z,r=1.2){
- if(x-r< -230||x+r>166||z-r< -210||z+r>166)return true;
+ const b=CITY_PLAN.bounds;
+ if(x-r<b.minX||x+r>b.maxX||z-r<b.minZ||z+r>b.maxZ)return true;
  if(z< -160&&!inMarinaBasin(x,z,r))return true;
  return overlapsBuilding(x,z,r);
 }
@@ -829,12 +911,13 @@ function getGridRoadRoute(from,to){
 }
 function getRoadRoute(from,to){
  if(to.x>=-170)return getGridRoadRoute(from,to);
- const connectorZ=to.z>=0?103:-60;
- const gridZ=to.z>=0?90:-60;
+ const access=CITY_PLAN.roads.westAccess;
+ const connectorZ=to.z>=0?access.hospitalZ:access.stadiumZ;
+ const gridZ=to.z>=0?access.hospitalGridZ:access.stadiumGridZ;
  const points=getGridRoadRoute(from,new THREE.Vector3(-150,.12,gridZ));
  points.push(new THREE.Vector3(-150,.12,connectorZ));
- points.push(new THREE.Vector3(-220,.12,connectorZ));
- points.push(new THREE.Vector3(-220,.12,THREE.MathUtils.clamp(to.z,-130,110)));
+ points.push(new THREE.Vector3(access.verticalX,.12,connectorZ));
+ points.push(new THREE.Vector3(access.verticalX,.12,THREE.MathUtils.clamp(to.z,-130,110)));
  points.push(new THREE.Vector3(to.x,.12,to.z));
  return points.filter((p,i,a)=>i===0||p.distanceTo(a[i-1])>.5);
 }
@@ -842,12 +925,19 @@ function routeLength(points){let d=0;for(let i=1;i<points.length;i++)d+=points[i
 function drawMap(){
  ctx.clearRect(0,0,300,300);ctx.fillStyle='#1b3038';ctx.fillRect(0,0,300,300);
  ctx.fillStyle='#56636a';for(const n of roadLines){const p=150+n*MAP_SCALE;ctx.fillRect(p-4,0,8,300);ctx.fillRect(0,p-4,300,8)}
- const westRoadX=150-220*MAP_SCALE;ctx.fillRect(westRoadX-4,150-130*MAP_SCALE,8,240*MAP_SCALE);
- ctx.fillRect(150-230*MAP_SCALE,150+103*MAP_SCALE-4,80*MAP_SCALE,8);
- ctx.fillRect(150-230*MAP_SCALE,150-60*MAP_SCALE-4,80*MAP_SCALE,8);
+ for(const link of CITY_PLAN.roads.connectors){
+  if(link.axis==='horizontal')ctx.fillRect(150+link.start*MAP_SCALE,150+link.coordinate*MAP_SCALE-4,(link.end-link.start)*MAP_SCALE,8);
+  else ctx.fillRect(150+link.coordinate*MAP_SCALE-4,150+link.start*MAP_SCALE,8,(link.end-link.start)*MAP_SCALE);
+ }
  ctx.fillStyle='#36899b';ctx.fillRect(0,0,300,24);ctx.fillStyle='#d4b88d';ctx.fillRect(0,24,300,5);
- const mapPoints=[{name:'CAFÉ',x:45,z:-45,color:'#ffbd72'},{name:'MOTEL',x:-15,z:-45,color:'#ffbd72'},{name:'MERCADO',x:45,z:45,color:'#ffbd72'},{name:'HOSPITAL',x:-190,z:75,color:'#8ed1df'},{name:'MARINA',x:105,z:-183,color:'#8ed1df'},{name:'ESTÁDIO',x:-190,z:-90,color:'#8ed1df'},{name:'GARAGEM',x:15,z:23,color:'#f0c64e'},{name:'APARTAMENTO',x:135,z:123,color:'#8ed1df'}];
- mapPoints.forEach((p,i)=>{const active=missionStarted&&!missionDone&&i===checkpointIndex;const x=150+p.x*MAP_SCALE,y=150+p.z*MAP_SCALE;ctx.fillStyle=active?'#ffbd72':p.color;ctx.beginPath();ctx.arc(x,y,(p.name==='GARAGEM'||p.name==='APARTAMENTO')?6:(active?7:4),0,Math.PI*2);ctx.fill();ctx.font=(p.name==='GARAGEM'||p.name==='APARTAMENTO'||active)?'bold 9px Inter':'8px Inter';ctx.textAlign='center';ctx.fillStyle=active?'#fff':p.color;ctx.fillText(p.name,x,y-8)});
+ const mapPoints=CITY_PLAN.pointsOfInterest;
+ mapPoints.forEach(p=>{
+  const active=missionStarted&&!missionDone&&Number.isInteger(p.missionIndex)&&p.missionIndex===checkpointIndex;
+  const personal=p.id==='garage'||p.id==='apartment';
+  const x=150+p.x*MAP_SCALE,y=150+p.z*MAP_SCALE;
+  ctx.fillStyle=active?'#ffbd72':p.color;ctx.beginPath();ctx.arc(x,y,personal?6:(active?7:4),0,Math.PI*2);ctx.fill();
+  ctx.font=personal||active?'bold 9px Inter':'8px Inter';ctx.textAlign='center';ctx.fillStyle=active?'#fff':p.color;ctx.fillText(p.name,x,y-8);
+ });
  const actor=inCar?activeCar:player,p=actor.position,yaw=actor.rotation.y;
  const mx=150+p.x*MAP_SCALE,my=150+p.z*MAP_SCALE;
  // Direction arrow: points in the exact direction the player/car is facing.
@@ -904,7 +994,7 @@ if(gpsRefreshTimer>=.2){
  gpsRefreshTimer=0;
 }
 const staminaPct=Math.round(stamina);document.querySelector('#stamina-bar').style.width=staminaPct+'%';document.querySelector('#stamina-value').textContent=staminaPct;document.querySelector('#health-bar').style.width=health+'%';document.querySelector('#health-value').textContent=health;document.querySelector('#armor-bar').style.width=armor+'%';document.querySelector('#armor-value').textContent=armor;
-const area=insideWorkshop?'OFICINA':insideCafe?'CAFÉ SUNSET':insideHome?'APARTAMENTO':actor.position.z < -120?'OCEANFRONT':actor.position.x < -60?'WESTSIDE':actor.position.x > 60?'EAST BAY':actor.position.z > 60?'SOUTH DOWNTOWN':'SUNSET DISTRICT';document.querySelector('#map-area').textContent=area;document.querySelector('#district').textContent=area+' · VICE CITY · 1986';
+const area=insideWorkshop?'OFICINA':insideCafe?'CAFÉ SUNSET':insideHome?'APARTAMENTO':getCityDistrict(actor.position.x,actor.position.z).name;document.querySelector('#map-area').textContent=area;document.querySelector('#district').textContent=area+' · VICE CITY · 1986';
 mapRefreshTimer+=dt;if(mapRefreshTimer>=.1){drawMap();mapRefreshTimer=0}
 renderer.render(scene,camera);updatePerformance(now)}
 requestAnimationFrame(animate);
