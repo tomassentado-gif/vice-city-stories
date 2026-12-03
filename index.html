@@ -56,6 +56,15 @@
 #quality-select{width:100%;margin-top:5px;padding:7px;border:1px solid #ffffff30;border-radius:3px;background:#102330;color:#fff;font:600 10px Inter}
 #performance-stats{margin:8px 0 0;color:#d4dfe4;font:8px/1.5 Inter;letter-spacing:.3px}
 @media(max-width:760px){#quality-toggle{margin-top:4px;padding:4px 7px;font-size:7px}#quality-panel{width:190px;padding:8px}}
+.interior-panel{display:none;position:fixed;right:22px;top:82px;z-index:12;width:258px;padding:15px;background:rgba(5,14,21,.96);border:1px solid rgba(233,179,111,.5);backdrop-filter:blur(16px);box-shadow:0 12px 35px #0008}
+.interior-panel.open{display:block}.interior-panel h3{margin:0 0 7px;color:#f2b66f;font:800 15px Inter;letter-spacing:1.2px}
+.interior-panel p{margin:0 0 12px;color:#c5d1d8;font-size:9px;line-height:1.6}
+.interior-panel button{display:block;width:100%;margin:7px 0;padding:10px 11px;text-align:left;border:1px solid #ffffff24;border-radius:4px;background:#ffffff0b;color:#fff;font:700 9px Inter;cursor:pointer}
+.interior-panel button span{display:block;margin-top:3px;color:#e9b36f;font-size:8px;font-weight:500}
+.interior-panel button:disabled{opacity:.42;cursor:default}
+.interior-panel .exit-interior{margin-top:12px;background:#e9b36f;color:#12202a;border:0;text-align:center}
+body.in-interior #mapwrap,body.in-interior #gps-label,body.in-interior #mission,body.in-interior #player-hud,body.in-interior #vehicle-hud,body.in-interior #locations,body.in-interior #phone-hint,body.in-interior #controls{display:none!important}
+@media(max-width:760px){.interior-panel{right:10px;top:70px;width:min(250px,calc(100vw - 20px));padding:12px}}
 </style>
 </head>
 <body>
@@ -68,8 +77,8 @@
 <div id="phone-hint">[ P ] TELEMÓVEL</div><div id="phone"><div class="phone-top"><span>VICE MOBILE</span><span>●●● 4G</span></div><div class="phone-time">09:41</div><div class="phone-card"><small>MENSAGENS</small><b>Tommy — novo trabalho</b><p>Passa pelo Café Sunset. Tenho uma entrega para ti.</p></div><div class="phone-card"><small>CONTACTOS</small><b>Serviços da cidade</b><p>Sem chamadas recentes.</p></div><div class="phone-foot">P PARA FECHAR</div></div>
 <div id="gps-label"><span>GPS</span><b id="gps-distance">SEM DESTINO</b></div>
 <div id="mapwrap"><div id="map-title"><span>MAPA</span><b id="map-area">SUNSET DISTRICT</b></div><canvas id="map" width="300" height="300"></canvas></div>
-<div id="locations"><h3>LOCAIS IMPORTANTES</h3><p>🏠 <b>APARTAMENTO</b><small>East Bay · coordenadas 135, 123 · tecla H à entrada</small></p><p>🚗 <b>GARAGEM</b><small>Sunset District · coordenadas 15, 23 · tecla G nas proximidades</small></p><small>L para fechar · M para ampliar o mapa</small></div>
-<div id="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER / CONDUZIR<br><kbd>SHIFT</kbd> CORRER &nbsp; <kbd>E</kbd> ENTRAR / SAIR<br><kbd>R</kbd> REPOSICIONAR &nbsp; <kbd>F</kbd> MISSÃO<br><kbd>V</kbd> CÂMARA &nbsp; <kbd>M</kbd> MAPA &nbsp; <kbd>P</kbd> TELEMÓVEL &nbsp; <kbd>N</kbd> DIA/NOITE &nbsp; <kbd>G</kbd> GARAGEM &nbsp; <kbd>C</kbd> PINTURA<br><kbd>H</kbd> APARTAMENTO &nbsp; <kbd>J</kbd> TRABALHO EXTRA<br><kbd>K</kbd> GUARDAR VEÍCULO &nbsp; <kbd>O</kbd> CARREGAR VEÍCULO &nbsp; <kbd>L</kbd> LOCAIS &nbsp; <kbd>Q</kbd> GRÁFICOS</div>
+<div id="locations"><h3>LOCAIS IMPORTANTES</h3><p>🏠 <b>APARTAMENTO</b><small>East Bay · coordenadas 135, 123 · tecla H à entrada</small></p><p>🚗 <b>GARAGEM / OFICINA</b><small>Sunset District · tecla G para escolher carro · I para entrar na oficina</small></p><p>☕ <b>CAFÉ SUNSET</b><small>Centro · entrada lateral · tecla I para entrar</small></p><small>L para fechar · M para ampliar o mapa · I para interiores</small></div>
+<div id="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER / CONDUZIR<br><kbd>SHIFT</kbd> CORRER &nbsp; <kbd>E</kbd> ENTRAR / SAIR<br><kbd>R</kbd> REPOSICIONAR &nbsp; <kbd>F</kbd> MISSÃO<br><kbd>V</kbd> CÂMARA &nbsp; <kbd>M</kbd> MAPA &nbsp; <kbd>P</kbd> TELEMÓVEL &nbsp; <kbd>N</kbd> DIA/NOITE &nbsp; <kbd>G</kbd> GARAGEM &nbsp; <kbd>C</kbd> PINTURA<br><kbd>H</kbd> APARTAMENTO &nbsp; <kbd>I</kbd> INTERIORES &nbsp; <kbd>J</kbd> TRABALHO EXTRA<br><kbd>K</kbd> GUARDAR VEÍCULO &nbsp; <kbd>O</kbd> CARREGAR VEÍCULO &nbsp; <kbd>L</kbd> LOCAIS &nbsp; <kbd>Q</kbd> GRÁFICOS</div>
 <div id="touch-controls" aria-label="Controlos táteis">
  <div class="touch-pad" aria-label="Movimento">
   <span></span><button type="button" data-key="w" aria-label="Avançar">▲</button><span></span>
@@ -80,11 +89,13 @@
   <button type="button" data-action="e" title="Entrar ou sair do veículo" aria-label="Entrar ou sair do veículo">E</button><button type="button" data-action="f" title="Iniciar ou consultar missão" aria-label="Missão">F</button><button type="button" data-key="shift" title="Correr enquanto manténs premido" aria-label="Correr">RUN</button><button type="button" data-action="r" title="Reposicionar veículo" aria-label="Reposicionar">R</button>
   <button type="button" data-action="v" title="Alternar câmara" aria-label="Câmara">CAM</button><button type="button" data-action="m" title="Ampliar ou reduzir mapa" aria-label="Mapa">MAP</button><button type="button" data-action="p" title="Abrir ou fechar telemóvel" aria-label="Telemóvel">TEL</button><button type="button" data-action="n" title="Alternar dia e noite" aria-label="Dia e noite">DIA</button>
   <button type="button" data-action="g" title="Selecionar veículo na garagem" aria-label="Garagem">GAR</button><button type="button" data-action="c" title="Alterar pintura do veículo" aria-label="Pintura">TINT</button><button type="button" data-action="h" title="Entrar ou sair do apartamento" aria-label="Apartamento">CASA</button><button type="button" data-action="j" title="Iniciar trabalho extra" aria-label="Trabalho extra">JOB</button>
-  <button type="button" data-action="k" title="Guardar veículo na garagem" aria-label="Guardar veículo">SAVE</button><button type="button" data-action="o" title="Carregar veículo guardado na garagem" aria-label="Carregar veículo">LOAD</button><button type="button" data-action="l" title="Abrir ou fechar locais importantes" aria-label="Locais">LOC</button>
+  <button type="button" data-action="k" title="Guardar veículo na garagem" aria-label="Guardar veículo">SAVE</button><button type="button" data-action="o" title="Carregar veículo guardado na garagem" aria-label="Carregar veículo">LOAD</button><button type="button" data-action="i" title="Entrar ou sair de interiores" aria-label="Interiores">IN</button><button type="button" data-action="l" title="Abrir ou fechar locais importantes" aria-label="Locais">LOC</button>
  </div>
 </div>
+<div id="workshop-panel" class="interior-panel"><h3>OFICINA SUNSET</h3><p>Melhora o teu veículo. As melhorias ficam guardadas neste dispositivo e aplicam-se à tua condução.</p><button id="buy-engine" type="button" data-buy="engine">MOTOR AFINADO<span>Mais aceleração e velocidade · € 450</span></button><button id="buy-handling" type="button" data-buy="handling">DIREÇÃO E SUSPENSÃO<span>Direção mais rápida · € 350</span></button><button id="buy-paint" type="button" data-buy="paint">PINTURA PREMIUM<span>Cor exclusiva para o veículo · € 150</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DA OFICINA · I</button></div>
+<div id="cafe-panel" class="interior-panel"><h3>CAFÉ SUNSET</h3><p>Faz uma pausa antes de voltares às ruas de Vice City.</p><button id="buy-coffee" type="button">COMPRAR CAFÉ<span>Recupera toda a resistência · € 15</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DO CAFÉ · I</button></div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 13.0 · LIVING CITY</p></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 14.0 · CITY LIFE & ECONOMY</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -384,6 +395,62 @@ function toggleHome(){
  if(Math.hypot(player.position.x-135,player.position.z-124)>8||inCar){toast('APROXIMA-TE DA ENTRADA DO APARTAMENTO, A PÉ');return}
  insideHome=true;homeGroup.visible=true;player.position.set(135,0,135);heading=Math.PI;toast('APARTAMENTO · P PARA TELEMÓVEL');
 }
+// Duas salas físicas fora do mapa principal: oficina e café.
+const workshopGroup=new THREE.Group();workshopGroup.position.set(300,50,300);scene.add(workshopGroup);
+const cafeGroup=new THREE.Group();cafeGroup.position.set(330,50,300);scene.add(cafeGroup);
+function buildInteriorRoom(group,theme){
+ const floor=theme==='workshop'?mat(0x3e474b):mat(0x776b5e),wall=theme==='workshop'?mat(0x56636a):mat(0xd8c6a9),accent=theme==='workshop'?mat(0xe3a45e):mat(0xb96f50),darkRoom=mat(0x1e2b32);
+ box(group,0,0,0,16,.22,16,floor,false);
+ box(group,0,3.5,-7.8,16,7,.35,wall,false);box(group,-7.8,3.5,0,.35,7,16,wall,false);box(group,7.8,3.5,0,.35,7,16,wall,false);
+ box(group,-5.5,3.5,7.8,4.5,7,.35,wall,false);box(group,5.5,3.5,7.8,4.5,7,.35,wall,false);box(group,0,7.1,0,16,.25,16,darkRoom,false);
+ box(group,0,6.65,-7.45,15.2,.22,.35,accent,false);
+ if(theme==='workshop'){
+  box(group,-4.7,1.1,-3.8,4.5,2.1,1.2,darkRoom,false);box(group,-4.7,2.25,-3.8,4.7,.16,1.3,accent,false);
+  box(group,4.8,2.1,-4.7,4.8,3.4,.28,darkRoom,false);
+  for(let z=-5.8;z<=-3.6;z+=.7)box(group,4.8,2.1,z,.8,2.8,.12,accent,false);
+  box(group,0,.16,.5,4.4,.12,7,mat(0x6a7072),false);box(group,0,.28,.5,.5,.12,6.2,mat(0xb0b6b5),false);
+  for(const x of [-2.5,2.5]){const lift=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.1,8),accent);lift.position.set(x,.68,.5);group.add(lift)}
+  box(group,0,4.9,-7.48,5,1.3,.12,accent,false);
+ }else{
+  box(group,0,1.25,-5.7,7,2.5,1,darkRoom,false);box(group,0,2.55,-5.68,6.5,.12,.8,accent,false);
+  for(const x of [-4,0,4]){
+   const table=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.16,16),mat(0x9a6f4f));table.position.set(x,.95,0);group.add(table);
+   const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.9,8),darkRoom);leg.position.set(x,.48,0);group.add(leg);
+   for(const side of [-1,1]){const seat=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.12,12),accent);seat.position.set(x+side*1.35,.55,0);group.add(seat)}
+  }
+  box(group,0,4.8,-7.48,5,1.2,.12,accent,false);
+ }
+ group.visible=false;
+}
+buildInteriorRoom(workshopGroup,'workshop');buildInteriorRoom(cafeGroup,'cafe');
+function setInteriorUI(kind){
+ document.body.classList.toggle('in-interior',kind!==null);
+ document.querySelector('#workshop-panel').classList.toggle('open',kind==='workshop');
+ document.querySelector('#cafe-panel').classList.toggle('open',kind==='cafe');
+}
+function exitInterior(){
+ if(insideWorkshop){insideWorkshop=false;workshopGroup.visible=false;player.position.set(15,0,32);toast('SAÍSTE DA OFICINA')}
+ else if(insideCafe){insideCafe=false;cafeGroup.visible=false;player.position.set(54,0,-45);toast('SAÍSTE DO CAFÉ SUNSET')}
+ else return;
+ setInteriorUI(null);
+}
+function toggleWorkshop(){
+ if(insideWorkshop){exitInterior();return}
+ if(inCar||insideHome||insideCafe||Math.hypot(player.position.x-15,player.position.z-29)>13){toast('APROXIMA-TE DA ENTRADA DA OFICINA, A PÉ');return}
+ insideWorkshop=true;workshopGroup.visible=true;player.position.set(300,50.15,304);heading=0;player.rotation.y=heading;setInteriorUI('workshop');updateWorkshopButtons();toast('OFICINA SUNSET · MELHORA O TEU VEÍCULO');
+}
+function toggleCafe(){
+ if(insideCafe){exitInterior();return}
+ if(inCar||insideHome||insideWorkshop||Math.hypot(player.position.x-54,player.position.z+45)>9){toast('APROXIMA-TE DA ENTRADA DO CAFÉ SUNSET, A PÉ');return}
+ insideCafe=true;cafeGroup.visible=true;player.position.set(330,50.15,304);heading=0;player.rotation.y=heading;setInteriorUI('cafe');toast('CAFÉ SUNSET · FAZ UMA PAUSA');
+}
+function toggleNearbyInterior(){
+ if(insideWorkshop||insideCafe){exitInterior();return}
+ if(inCar){toast('SAI DO VEÍCULO PARA ENTRAR NUM INTERIOR');return}
+ if(Math.hypot(player.position.x-15,player.position.z-29)<13){toggleWorkshop();return}
+ if(Math.hypot(player.position.x-54,player.position.z+45)<9){toggleCafe();return}
+ toast('APROXIMA-TE DA OFICINA OU DO CAFÉ SUNSET');
+}
 
 // Player character.
 const player=new THREE.Group();scene.add(player);box(player,0,1.05,0,.75,1.05,.42,blue);const head=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),mat(0xc98f6a));head.position.y=1.88;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.31,12,8),dark);hair.scale.y=.45;hair.position.set(0,2.08,0);player.add(hair);box(player,-.2,.32,0,.23,.64,.28,dark);box(player,.2,.32,0,.23,.64,.28,dark);player.position.set(0,0,0);
@@ -552,10 +619,18 @@ const missions=[
 const checkpoints=missions.map(m=>m.point);
 const rings=[];checkpoints.forEach(p=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.23,8,32),yellow);ring.rotation.x=Math.PI/2;ring.position.set(p.x,1.5,p.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4,8),new THREE.MeshBasicMaterial({color:0xffbb66,transparent:true,opacity:.28}));beam.position.set(p.x,2,p.z);scene.add(beam);rings.push(ring)});
 let checkpointIndex=0,gameStarted=false,missionStarted=false,missionDone=false,inCar=false,activeCar=car,carSpeed=0,heading=0,toastTimer,cameraMode='third',mapExpanded=false,stamina=100,phoneOpen=false,health=100,armor=50;
+let money=250,insideWorkshop=false,insideCafe=false;
+const workshopUpgrades={engine:false,handling:false,paint:false};
+try{
+ const savedMoney=localStorage.getItem('viceCityMoney');
+ if(savedMoney!==null&&Number.isFinite(Number(savedMoney))&&Number(savedMoney)>=0)money=Math.floor(Number(savedMoney));
+ const savedUpgrades=JSON.parse(localStorage.getItem('viceCityWorkshopUpgrades')||'{}');
+ for(const key of Object.keys(workshopUpgrades))workshopUpgrades[key]=savedUpgrades[key]===true;
+}catch(e){}
 const keys={};
 const pressedActions={
  e:toggleCar,f:startMission,h:toggleHome,j:startSideJob,k:saveVehicle,o:loadVehicle,l:()=>document.querySelector('#locations').classList.toggle('open'),q:toggleQualityPanel,
- r:resetPosition,v:toggleCamera,m:toggleMap,p:togglePhone,n:toggleNight,g:useGarage,c:paintVehicle
+ r:resetPosition,v:toggleCamera,m:toggleMap,p:togglePhone,n:toggleNight,g:useGarage,c:paintVehicle,i:toggleNearbyInterior
 };
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
@@ -566,7 +641,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false});
 const touchControls=document.querySelector('#touch-controls');
-const touchActions={e:toggleCar,f:startMission,r:resetPosition,v:toggleCamera,m:toggleMap,p:togglePhone,n:toggleNight,g:useGarage,c:paintVehicle,h:toggleHome,j:startSideJob,k:saveVehicle,o:loadVehicle,l:()=>document.querySelector('#locations').classList.toggle('open')};
+const touchActions={e:toggleCar,f:startMission,r:resetPosition,v:toggleCamera,m:toggleMap,p:togglePhone,n:toggleNight,g:useGarage,c:paintVehicle,h:toggleHome,j:startSideJob,k:saveVehicle,o:loadVehicle,i:toggleNearbyInterior,l:()=>document.querySelector('#locations').classList.toggle('open')};
 if(touchControls){
  touchControls.addEventListener('pointerdown',e=>{const button=e.target.closest('button[data-key]');if(!button)return;e.preventDefault();keys[button.dataset.key]=true;button.classList.add('pressed');try{button.setPointerCapture(e.pointerId)}catch(err){}});
  const releaseTouchKey=e=>{const button=e.target.closest('button[data-key]');if(!button)return;keys[button.dataset.key]=false;button.classList.remove('pressed')};
@@ -574,6 +649,53 @@ if(touchControls){
  touchControls.addEventListener('click',e=>{const button=e.target.closest('button[data-action]');if(!button)return;e.preventDefault();const action=touchActions[button.dataset.action];if(action)action()});
 }
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+function syncMoney(){
+ document.querySelector('#money').textContent='€ '+money.toLocaleString('pt-PT');
+ try{localStorage.setItem('viceCityMoney',String(money))}catch(e){}
+ updateWorkshopButtons();
+}
+function saveWorkshopUpgrades(){
+ try{localStorage.setItem('viceCityWorkshopUpgrades',JSON.stringify(workshopUpgrades))}catch(e){}
+ updateWorkshopButtons();
+}
+function updateWorkshopButtons(){
+ const items=[['engine',450,'Motor afinado'],['handling',350,'Direção e suspensão'],['paint',150,'Pintura premium']];
+ for(const [key,cost,label] of items){
+  const button=document.querySelector('#buy-'+key);if(!button)continue;
+  const owned=workshopUpgrades[key];button.disabled=owned||money<cost;
+  const span=button.querySelector('span');
+  if(span)span.textContent=owned?'MELHORIA ADQUIRIDA':'Custo · € '+cost;
+  button.firstChild.textContent=owned?label+' ✓':label;
+ }
+}
+function purchaseWorkshopUpgrade(key){
+ const products={engine:{cost:450,label:'MOTOR AFINADO'},handling:{cost:350,label:'DIREÇÃO E SUSPENSÃO'},paint:{cost:150,label:'PINTURA PREMIUM'}};
+ const product=products[key];
+ if(!product||workshopUpgrades[key]){toast('JÁ TENS ESTA MELHORIA');return}
+ if(money<product.cost){toast('SALDO INSUFICIENTE · PRECISAS DE € '+product.cost);return}
+ if(key==='paint'){
+  if(!garageFleet.length){toast('NÃO HÁ VEÍCULOS NA GARAGEM');return}
+  if(!garageFleet.includes(activeCar)){activeCar=garageFleet[0];garageVehicleIndex=0}
+  const body=activeCar.children.find(child=>child.isMesh&&child.material&&child.material.color);
+  if(!body){toast('NÃO FOI POSSÍVEL APLICAR A PINTURA');return}
+  body.material.color.setHex(0x8b6c9e);
+ }
+ money-=product.cost;workshopUpgrades[key]=true;syncMoney();saveWorkshopUpgrades();toast(product.label+' ADQUIRIDO');
+}
+function buyCoffee(){
+ if(!insideCafe){toast('ENTRA NO CAFÉ SUNSET');return}
+ if(money<15){toast('SALDO INSUFICIENTE · O CAFÉ CUSTA € 15');return}
+ money-=15;stamina=100;syncMoney();toast('CAFÉ COMPRADO · RESISTÊNCIA RECUPERADA');
+}
+syncMoney();
+document.querySelector('#workshop-panel').addEventListener('click',e=>{
+ const button=e.target.closest('button[data-buy]');if(button)purchaseWorkshopUpgrade(button.dataset.buy);
+ if(e.target.closest('[data-exit-interior]'))toggleNearbyInterior();
+});
+document.querySelector('#cafe-panel').addEventListener('click',e=>{
+ if(e.target.closest('#buy-coffee'))buyCoffee();
+ if(e.target.closest('[data-exit-interior]'))toggleNearbyInterior();
+});
 function updateObjective(){
  const o=document.querySelector('#objective'),m=missions[checkpointIndex];
  document.querySelector('#discoveries').textContent=checkpointIndex+' / '+missions.length;
@@ -745,25 +867,26 @@ function updatePerformance(now){
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;updateLivingCity(dt);
 let forward=(keys.w?1:0)-(keys.s?1:0),turn=(keys.a?1:0)-(keys.d?1:0);if(!inCar){if(keys.shift&&forward>0)stamina=Math.max(0,stamina-dt*22);else stamina=Math.min(100,stamina+dt*13)}
 if(inCar){
- carSpeed+=forward*dt*16;carSpeed*=Math.pow(.982,dt*60);carSpeed=THREE.MathUtils.clamp(carSpeed,-9,22);
+ const acceleration=workshopUpgrades.engine?20:16,maxSpeed=workshopUpgrades.engine?27:22;
+ carSpeed+=forward*dt*acceleration;carSpeed*=Math.pow(.982,dt*60);carSpeed=THREE.MathUtils.clamp(carSpeed,-9,maxSpeed);
  // No steering while stationary; steering progressively increases with rolling speed.
- const steeringFactor=Math.min(Math.abs(carSpeed)/7,1);
- if(steeringFactor>.015)activeCar.rotation.y+=turn*dt*1.65*steeringFactor*(carSpeed<0?-1:1);
+ const steeringFactor=Math.min(Math.abs(carSpeed)/7,1),steeringRate=workshopUpgrades.handling?2.05:1.65;
+ if(steeringFactor>.015)activeCar.rotation.y+=turn*dt*steeringRate*steeringFactor*(carSpeed<0?-1:1);
  moveCar(Math.sin(activeCar.rotation.y)*carSpeed*dt,Math.cos(activeCar.rotation.y)*carSpeed*dt);
  document.querySelector('#speed').textContent=String(Math.round(Math.abs(carSpeed)*5)).padStart(3,'0');document.querySelector('#gear').textContent=carSpeed>1?'D':carSpeed< -1?'R':'N';document.querySelector('#vehicle-hud').style.display='flex';document.querySelector('#player-state').textContent='A CONDUZIR'
 }
-else{const move=forward*(keys.shift?9:5.5)*dt;heading+=turn*dt*2.4;player.rotation.y=heading;const nx=player.position.x+Math.sin(heading)*move,nz=player.position.z+Math.cos(heading)*move;if(insideHome){player.position.x=THREE.MathUtils.clamp(nx,127,143);player.position.z=THREE.MathUtils.clamp(nz,128,142)}else{if(!collides(nx,player.position.z,.65))player.position.x=nx;if(!collides(player.position.x,nz,.65))player.position.z=nz}document.querySelector('#speed').textContent='000';document.querySelector('#gear').textContent='N';document.querySelector('#vehicle-hud').style.display='none';document.querySelector('#player-state').textContent='A PÉ'}
+else{const move=forward*(keys.shift?9:5.5)*dt;heading+=turn*dt*2.4;player.rotation.y=heading;const nx=player.position.x+Math.sin(heading)*move,nz=player.position.z+Math.cos(heading)*move;if(insideWorkshop||insideCafe){const centerX=insideWorkshop?300:330,centerZ=300;player.position.x=THREE.MathUtils.clamp(nx,centerX-5.8,centerX+5.8);player.position.z=THREE.MathUtils.clamp(nz,centerZ-5.8,centerZ+5.8)}else if(insideHome){player.position.x=THREE.MathUtils.clamp(nx,127,143);player.position.z=THREE.MathUtils.clamp(nz,128,142)}else{if(!collides(nx,player.position.z,.65))player.position.x=nx;if(!collides(player.position.x,nz,.65))player.position.z=nz}document.querySelector('#speed').textContent='000';document.querySelector('#gear').textContent='N';document.querySelector('#vehicle-hud').style.display='none';document.querySelector('#player-state').textContent='A PÉ'}
 const actor=inCar?activeCar:player;
  rings.forEach((r,i)=>{r.rotation.z+=dt*.65;r.visible=missionStarted&&!missionDone&&i===checkpointIndex});
  sideJobRing.rotation.z+=dt*.7;sideJobRing.visible=sideJobActive;
- if(sideJobActive&&!insideHome&&actor.position.distanceTo(sideJobPoint)<8){sideJobActive=false;sideJobRing.visible=false;const current=Number((document.querySelector('#money').textContent.match(/[0-9]+/)||['250'])[0]);document.querySelector('#money').textContent='€ '+(current+150);toast('ENTREGA EXTRA CONCLUÍDA · +€150')}
-if(missionStarted&&!missionDone&&checkpointIndex<missions.length&&actor.position.distanceTo(checkpoints[checkpointIndex])<9){
- const reward=missions[checkpointIndex].reward;const total=250+missions.slice(0,checkpointIndex+1).reduce((sum,m)=>sum+m.reward,0);
- checkpointIndex++;document.querySelector('#money').textContent='€ '+total;
+ if(sideJobActive&&!insideHome&&!insideWorkshop&&!insideCafe&&actor.position.distanceTo(sideJobPoint)<8){sideJobActive=false;sideJobRing.visible=false;money+=150;syncMoney();toast('ENTREGA EXTRA CONCLUÍDA · +€150')}
+if(!insideWorkshop&&!insideCafe&&missionStarted&&!missionDone&&checkpointIndex<missions.length&&actor.position.distanceTo(checkpoints[checkpointIndex])<9){
+ const reward=missions[checkpointIndex].reward;
+ checkpointIndex++;money+=reward;syncMoney();
  if(checkpointIndex>=missions.length){missionDone=true;updateObjective();document.querySelector('#complete').style.display='grid';toast('CAMPANHA CONCLUÍDA · +€'+reward);}
  else{updateObjective();toast('MISSÃO CONCLUÍDA · +€'+reward+' | PRÓXIMA: '+missions[checkpointIndex].title);}
 }
-if(cameraMode==='first'){const eyeY=inCar?1.35:1.68;const eyeOffset=inCar?.45:0;const eye=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*eyeOffset,eyeY,actor.position.z+Math.cos(actor.rotation.y)*eyeOffset);const look=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*24,eyeY,actor.position.z+Math.cos(actor.rotation.y)*24);camera.position.lerp(eye,1-Math.pow(.00001,dt));camera.lookAt(look)}else{const desired=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*-11,8,actor.position.z+Math.cos(actor.rotation.y)*-11);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.position.x,1.2,actor.position.z)}
+if(cameraMode==='first'){const eyeY=actor.position.y+(inCar?1.35:1.68);const eyeOffset=inCar?.45:0;const eye=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*eyeOffset,eyeY,actor.position.z+Math.cos(actor.rotation.y)*eyeOffset);const look=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*24,eyeY,actor.position.z+Math.cos(actor.rotation.y)*24);camera.position.lerp(eye,1-Math.pow(.00001,dt));camera.lookAt(look)}else{const interior=insideWorkshop||insideCafe;const distance=interior?-7.5:-11,elevation=interior?3.4:8;const desired=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*distance,actor.position.y+elevation,actor.position.z+Math.cos(actor.rotation.y)*distance);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.position.x,actor.position.y+1.2,actor.position.z)}
 gpsRefreshTimer+=dt;
 if(gpsRefreshTimer>=.2){
  const target=missionStarted&&!missionDone?missions[checkpointIndex].point:null;
@@ -772,7 +895,7 @@ if(gpsRefreshTimer>=.2){
  gpsRefreshTimer=0;
 }
 const staminaPct=Math.round(stamina);document.querySelector('#stamina-bar').style.width=staminaPct+'%';document.querySelector('#stamina-value').textContent=staminaPct;document.querySelector('#health-bar').style.width=health+'%';document.querySelector('#health-value').textContent=health;document.querySelector('#armor-bar').style.width=armor+'%';document.querySelector('#armor-value').textContent=armor;
-const area=insideHome?'APARTAMENTO':actor.position.z < -120?'OCEANFRONT':actor.position.x < -60?'WESTSIDE':actor.position.x > 60?'EAST BAY':actor.position.z > 60?'SOUTH DOWNTOWN':'SUNSET DISTRICT';document.querySelector('#map-area').textContent=area;document.querySelector('#district').textContent=area+' · VICE CITY · 1986';
+const area=insideWorkshop?'OFICINA':insideCafe?'CAFÉ SUNSET':insideHome?'APARTAMENTO':actor.position.z < -120?'OCEANFRONT':actor.position.x < -60?'WESTSIDE':actor.position.x > 60?'EAST BAY':actor.position.z > 60?'SOUTH DOWNTOWN':'SUNSET DISTRICT';document.querySelector('#map-area').textContent=area;document.querySelector('#district').textContent=area+' · VICE CITY · 1986';
 mapRefreshTimer+=dt;if(mapRefreshTimer>=.1){drawMap();mapRefreshTimer=0}
 renderer.render(scene,camera);updatePerformance(now)}
 requestAnimationFrame(animate);
