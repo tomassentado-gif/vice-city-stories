@@ -62,7 +62,7 @@
 <div id="gps-label"><span>GPS</span><b id="gps-distance">SEM DESTINO</b></div>
 <div id="mapwrap"><div id="map-title"><span>MAPA</span><b id="map-area">SUNSET DISTRICT</b></div><canvas id="map" width="300" height="300"></canvas></div>
 <div id="locations"><h3>LOCAIS IMPORTANTES</h3><p>🏠 <b>APARTAMENTO</b><small>East Bay · coordenadas 135, 123 · tecla H à entrada</small></p><p>🚗 <b>GARAGEM</b><small>Sunset District · coordenadas 15, 23 · tecla G nas proximidades</small></p><small>L para fechar · M para ampliar o mapa</small></div>
-<div id="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER / CONDUZIR<br><kbd>SHIFT</kbd> CORRER &nbsp; <kbd>E</kbd> ENTRAR / SAIR<br><kbd>R</kbd> REPOSICIONAR &nbsp; <kbd>F</kbd> MISSÃO<br><kbd>V</kbd> CÂMARA &nbsp; <kbd>M</kbd> MAPA &nbsp; <kbd>P</kbd> TELEMÓVEL &nbsp; <kbd>N</kbd> DIA/NOITE &nbsp; <kbd>G</kbd> GARAGEM &nbsp; <kbd>C</kbd> PINTURA<br><kbd>H</kbd> APARTAMENTO &nbsp; <kbd>J</kbd> TRABALHO EXTRA<br><kbd>K</kbd> GUARDAR VEÍCULO NA GARAGEM &nbsp; <kbd>L</kbd> LOCAIS</div>
+<div id="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER / CONDUZIR<br><kbd>SHIFT</kbd> CORRER &nbsp; <kbd>E</kbd> ENTRAR / SAIR<br><kbd>R</kbd> REPOSICIONAR &nbsp; <kbd>F</kbd> MISSÃO<br><kbd>V</kbd> CÂMARA &nbsp; <kbd>M</kbd> MAPA &nbsp; <kbd>P</kbd> TELEMÓVEL &nbsp; <kbd>N</kbd> DIA/NOITE &nbsp; <kbd>G</kbd> GARAGEM &nbsp; <kbd>C</kbd> PINTURA<br><kbd>H</kbd> APARTAMENTO &nbsp; <kbd>J</kbd> TRABALHO EXTRA<br><kbd>K</kbd> GUARDAR VEÍCULO &nbsp; <kbd>O</kbd> CARREGAR VEÍCULO &nbsp; <kbd>L</kbd> LOCAIS</div>
 <div id="touch-controls" aria-label="Controlos táteis">
  <div class="touch-pad" aria-label="Movimento">
   <span></span><button type="button" data-key="w" aria-label="Avançar">▲</button><span></span>
@@ -73,11 +73,11 @@
   <button type="button" data-action="e" title="Entrar ou sair do veículo" aria-label="Entrar ou sair do veículo">E</button><button type="button" data-action="f" title="Iniciar ou consultar missão" aria-label="Missão">F</button><button type="button" data-key="shift" title="Correr enquanto manténs premido" aria-label="Correr">RUN</button><button type="button" data-action="r" title="Reposicionar veículo" aria-label="Reposicionar">R</button>
   <button type="button" data-action="v" title="Alternar câmara" aria-label="Câmara">CAM</button><button type="button" data-action="m" title="Ampliar ou reduzir mapa" aria-label="Mapa">MAP</button><button type="button" data-action="p" title="Abrir ou fechar telemóvel" aria-label="Telemóvel">TEL</button><button type="button" data-action="n" title="Alternar dia e noite" aria-label="Dia e noite">DIA</button>
   <button type="button" data-action="g" title="Selecionar veículo na garagem" aria-label="Garagem">GAR</button><button type="button" data-action="c" title="Alterar pintura do veículo" aria-label="Pintura">TINT</button><button type="button" data-action="h" title="Entrar ou sair do apartamento" aria-label="Apartamento">CASA</button><button type="button" data-action="j" title="Iniciar trabalho extra" aria-label="Trabalho extra">JOB</button>
-  <button type="button" data-action="k" title="Guardar veículo na garagem" aria-label="Guardar veículo">SAVE</button><button type="button" data-action="l" title="Abrir ou fechar locais importantes" aria-label="Locais">LOC</button>
+  <button type="button" data-action="k" title="Guardar veículo na garagem" aria-label="Guardar veículo">SAVE</button><button type="button" data-action="o" title="Carregar veículo guardado na garagem" aria-label="Carregar veículo">LOAD</button><button type="button" data-action="l" title="Abrir ou fechar locais importantes" aria-label="Locais">LOC</button>
  </div>
 </div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 10.1 · REALISTIC MATERIALS</p></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 11.0 · STABILITY UPDATE</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -178,9 +178,16 @@ function useGarage(){
 }
 function paintVehicle(){
  if(!nearGarage()||inCar){toast('PERSONALIZAÇÃO DISPONÍVEL NA GARAGEM, A PÉ');return}
- if(!activeCar||!garageFleet.includes(activeCar)){activeCar=garageFleet[garageVehicleIndex]}
+ if(!garageFleet.length){toast('NÃO HÁ VEÍCULOS DISPONÍVEIS NA GARAGEM');return}
+ if(!garageFleet.includes(activeCar)){
+  garageVehicleIndex=garageVehicleIndex>=0?garageVehicleIndex:0;
+  activeCar=garageFleet[garageVehicleIndex]||garageFleet[0];
+  garageVehicleIndex=garageFleet.indexOf(activeCar);
+ }
+ const body=activeCar.children.find(child=>child.isMesh&&child.material&&child.material.color);
+ if(!body){toast('NÃO FOI POSSÍVEL PERSONALIZAR ESTE VEÍCULO');return}
  garagePaintIndex=(garagePaintIndex+1)%paintColors.length;
- const body=activeCar.children[0];if(body&&body.material&&body.material.color)body.material.color.setHex(paintColors[garagePaintIndex]);
+ body.material.color.setHex(paintColors[garagePaintIndex]);
  toast('NOVA PINTURA APLICADA');
 }
 // Coastal water and promenade, clear of the road grid.
@@ -361,9 +368,21 @@ const missions=[
 const checkpoints=missions.map(m=>m.point);
 const rings=[];checkpoints.forEach(p=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.23,8,32),yellow);ring.rotation.x=Math.PI/2;ring.position.set(p.x,1.5,p.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4,8),new THREE.MeshBasicMaterial({color:0xffbb66,transparent:true,opacity:.28}));beam.position.set(p.x,2,p.z);scene.add(beam);rings.push(ring)});
 let checkpointIndex=0,gameStarted=false,missionStarted=false,missionDone=false,inCar=false,activeCar=car,carSpeed=0,heading=0,toastTimer,cameraMode='third',mapExpanded=false,stamina=100,phoneOpen=false,health=100,armor=50;
-const keys={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!keys[k]&&k==='f')startMission();if(!keys[k]&&k==='h')toggleHome();if(!keys[k]&&k==='j')startSideJob();if(!keys[k]&&k==='k')saveVehicle();if(!keys[k]&&k==='l')document.querySelector('#locations').classList.toggle('open');keys[k]=true;if(['w','a','s','d',' '].includes(k))e.preventDefault();if(k==='e')toggleCar();if(k==='r')resetPosition();if(k==='v')toggleCamera();if(k==='m')toggleMap();if(k==='p')togglePhone();if(k==='n')toggleNight();if(k==='g')useGarage();if(k==='c')paintVehicle()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const keys={};
+const pressedActions={
+ e:toggleCar,f:startMission,h:toggleHome,j:startSideJob,k:saveVehicle,o:loadVehicle,l:()=>document.querySelector('#locations').classList.toggle('open'),
+ r:resetPosition,v:toggleCamera,m:toggleMap,p:togglePhone,n:toggleNight,g:useGarage,c:paintVehicle
+};
+addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(['w','a','s','d',' '].includes(k))e.preventDefault();
+ if(!keys[k]&&gameStarted&&pressedActions[k])pressedActions[k]();
+ keys[k]=true;
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+addEventListener('blur',()=>{for(const k of Object.keys(keys))keys[k]=false});
 const touchControls=document.querySelector('#touch-controls');
-const touchActions={e:toggleCar,f:startMission,r:resetPosition,v:toggleCamera,m:toggleMap,p:togglePhone,n:toggleNight,g:useGarage,c:paintVehicle,h:toggleHome,j:startSideJob,k:saveVehicle,l:()=>document.querySelector('#locations').classList.toggle('open')};
+const touchActions={e:toggleCar,f:startMission,r:resetPosition,v:toggleCamera,m:toggleMap,p:togglePhone,n:toggleNight,g:useGarage,c:paintVehicle,h:toggleHome,j:startSideJob,k:saveVehicle,o:loadVehicle,l:()=>document.querySelector('#locations').classList.toggle('open')};
 if(touchControls){
  touchControls.addEventListener('pointerdown',e=>{const button=e.target.closest('button[data-key]');if(!button)return;e.preventDefault();keys[button.dataset.key]=true;button.classList.add('pressed');try{button.setPointerCapture(e.pointerId)}catch(err){}});
  const releaseTouchKey=e=>{const button=e.target.closest('button[data-key]');if(!button)return;keys[button.dataset.key]=false;button.classList.remove('pressed')};
@@ -378,20 +397,73 @@ function updateObjective(){
  else if(missionDone||checkpointIndex>=missions.length){missionDone=true;document.querySelector('#missionType').textContent='CAMPANHA CONCLUÍDA';document.querySelector('#missionTitle').textContent='TRABALHO FEITO';document.querySelector('#missionDesc').textContent='Concluíste os primeiros trabalhos de Sunset District.';o.textContent='Explora a cidade livremente';}
  else{document.querySelector('#missionType').textContent='MISSÃO '+String(checkpointIndex+1).padStart(2,'0')+' / 03';document.querySelector('#missionTitle').textContent=m.title;document.querySelector('#missionDesc').textContent=m.desc;o.textContent='Dirige-te a: '+m.target;}
 }
-function toggleCar(){if(!gameStarted)return;if(!inCar){let nearest=null,dist=5.5;for(const c of cars){const d=player.position.distanceTo(c.position);if(d<dist){nearest=c;dist=d}}if(nearest){activeCar=nearest;inCar=true;player.visible=false;carSpeed=0;toast('ENTRASTE NO VEÍCULO');updateObjective()}else toast('APROXIMA-TE DE UM CARRO')}else{inCar=false;player.visible=true;const sideX=Math.cos(activeCar.rotation.y)*2.2,sideZ=-Math.sin(activeCar.rotation.y)*2.2;let ex=activeCar.position.x+sideX,ez=activeCar.position.z+sideZ;if(collides(ex,ez,.65)){ex=activeCar.position.x-sideX;ez=activeCar.position.z-sideZ;}player.position.set(ex,0,ez);heading=activeCar.rotation.y;player.rotation.y=heading;carSpeed=0;updateObjective()}}
+function toggleCar(){
+ if(!gameStarted)return;
+ if(!inCar){
+  let nearest=null,dist=5.5;
+  for(const c of cars){const d=player.position.distanceTo(c.position);if(d<dist){nearest=c;dist=d}}
+  if(nearest){activeCar=nearest;inCar=true;player.visible=false;carSpeed=0;toast('ENTRASTE NO VEÍCULO');updateObjective()}
+  else toast('APROXIMA-TE DE UM CARRO');
+ }else{
+  const sideX=Math.cos(activeCar.rotation.y)*2.2,sideZ=-Math.sin(activeCar.rotation.y)*2.2;
+  const exits=[{x:activeCar.position.x+sideX,z:activeCar.position.z+sideZ},{x:activeCar.position.x-sideX,z:activeCar.position.z-sideZ}];
+  const exit=exits.find(p=>!collides(p.x,p.z,.72));
+  if(!exit){toast('NÃO HÁ ESPAÇO LIVRE PARA SAIR DO VEÍCULO');return}
+  inCar=false;player.visible=true;player.position.set(exit.x,0,exit.z);
+  heading=activeCar.rotation.y;player.rotation.y=heading;carSpeed=0;updateObjective();
+ }
+}
 function toggleCamera(){cameraMode=cameraMode==='third'?'first':'third';toast(cameraMode==='first'?'CÂMARA: PRIMEIRA PESSOA':'CÂMARA: TERCEIRA PESSOA')}
 function toggleMap(){mapExpanded=!mapExpanded;document.querySelector('#mapwrap').classList.toggle('expanded',mapExpanded);toast(mapExpanded?'MAPA DA CIDADE':'MINIMAPA')}
 function togglePhone(){phoneOpen=!phoneOpen;document.querySelector('#phone').classList.toggle('open',phoneOpen)}
 function start(){if(gameStarted)return;gameStarted=true;const overlay=document.querySelector('#start');overlay.style.opacity=0;overlay.style.pointerEvents='none';setTimeout(()=>overlay.style.display='none',700);toast('BEM-VINDO A VICE CITY');updateObjective()}
 let sideJobActive=false;const sideJobPoint=new THREE.Vector3(120,0,60);const sideJobRing=new THREE.Mesh(new THREE.TorusGeometry(2.2,.2,8,28),mat(0x8ed1df));sideJobRing.rotation.x=Math.PI/2;sideJobRing.position.set(sideJobPoint.x,1.4,sideJobPoint.z);scene.add(sideJobRing);sideJobRing.visible=false;
 function startSideJob(){if(sideJobActive){toast('ENTREGA EM CURSO · SEGUE O MARCADOR AZUL');return}sideJobActive=true;sideJobRing.visible=true;toast('TRABALHO EXTRA · ENTREGA NO EAST BAY · +€150')}
-function saveVehicle(){if(!nearGarage()||inCar){toast('GUARDA O VEÍCULO NA GARAGEM, A PÉ');return}try{const data={x:activeCar.position.x,z:activeCar.position.z,yaw:activeCar.rotation.y,style:activeCar.userData.vehicleStyle||'classic'};localStorage.setItem('viceCitySavedVehicle',JSON.stringify(data));toast('VEÍCULO GUARDADO NA GARAGEM')}catch(e){toast('NÃO FOI POSSÍVEL GUARDAR O VEÍCULO')}}
-function loadSavedVehicle(){try{const raw=localStorage.getItem('viceCitySavedVehicle');if(!raw)return;const data=JSON.parse(raw);if(!Number.isFinite(data.x)||!Number.isFinite(data.z)||Math.abs(data.x)>160||Math.abs(data.z)>160)return;const v=garageFleet.find(c=>c.userData.vehicleStyle===data.style)||garageFleet[0];v.position.set(data.x,0,data.z);v.rotation.y=Number.isFinite(data.yaw)?data.yaw:Math.PI;activeCar=v}catch(e){}}
+function saveVehicle(){
+ if(!nearGarage()||inCar){toast('GUARDA O VEÍCULO NA GARAGEM, A PÉ');return}
+ if(!garageFleet.includes(activeCar)){toast('SELECIONA PRIMEIRO UM VEÍCULO COM G');return}
+ try{
+  const body=activeCar.children.find(child=>child.isMesh&&child.material&&child.material.color);
+  const data={x:activeCar.position.x,z:activeCar.position.z,yaw:activeCar.rotation.y,style:activeCar.userData.vehicleStyle||'classic',color:body?.material?.color?.getHex()};
+  localStorage.setItem('viceCitySavedVehicle',JSON.stringify(data));
+  toast('VEÍCULO GUARDADO NA GARAGEM');
+ }catch(e){toast('NÃO FOI POSSÍVEL GUARDAR O VEÍCULO')}
+}
+function readSavedVehicle(){
+ try{const raw=localStorage.getItem('viceCitySavedVehicle');return raw?JSON.parse(raw):null}catch(e){return null}
+}
+function restoreSavedVehicle(data){
+ if(!data||!Number.isFinite(data.x)||!Number.isFinite(data.z))return false;
+ const yaw=Number.isFinite(data.yaw)?data.yaw:Math.PI;
+ if(carOutOfBounds(data.x,data.z)||carHitsBuilding(data.x,data.z,yaw))return false;
+ const v=garageFleet.find(c=>c.userData.vehicleStyle===data.style)||garageFleet[0];
+ if(!v)return false;
+ v.position.set(data.x,0,data.z);v.rotation.y=yaw;
+ const body=v.children.find(child=>child.isMesh&&child.material&&child.material.color);
+ if(body&&Number.isFinite(data.color))body.material.color.setHex(data.color);
+ activeCar=v;garageVehicleIndex=garageFleet.indexOf(v);
+ return true;
+}
+function loadVehicle(){
+ if(!gameStarted)return;
+ if(inCar||!nearGarage()){toast('CARREGA O VEÍCULO NA GARAGEM, A PÉ');return}
+ const data=readSavedVehicle();
+ if(!data){toast('AINDA NÃO TENS UM VEÍCULO GUARDADO');return}
+ if(!restoreSavedVehicle(data)){toast('O LOCAL GUARDADO ESTÁ BLOQUEADO OU É INVÁLIDO');return}
+ toast('VEÍCULO CARREGADO · '+activeCar.userData.vehicleStyle.toUpperCase());
+}
+function loadSavedVehicle(){const data=readSavedVehicle();if(data)restoreSavedVehicle(data)}
 loadSavedVehicle();
 function startMission(){if(!missionStarted){missionStarted=true;updateObjective();toast('MISSÃO ACEITE: '+missions[0].title);return;}if(missionDone){toast('JÁ CONCLUÍSTE OS TRABALHOS INICIAIS');return;}toast('MISSÃO ATIVA: '+missions[checkpointIndex].target)}
 const playButton=document.querySelector('#play');playButton.addEventListener('click',e=>{e.preventDefault();start()});playButton.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')start()});document.querySelector('#again').onclick=()=>document.querySelector('#complete').style.display='none';
 function overlapsBuilding(x,z,r=1.2){return buildingColliders.some(b=>x+r>b.minX&&x-r<b.maxX&&z+r>b.minZ&&z-r<b.maxZ)}
-function collides(x,z,r=1.2){if(x<-230||x>166||z<-210||z>166)return true;return overlapsBuilding(x,z,r)}
+function carOutOfBounds(x,z){return x< -228||x>164||z< -152||z>164}
+function inMarinaBasin(x,z,r=0){return x+r>=78&&x-r<=132&&z+r>=-198&&z-r<=-158}
+function collides(x,z,r=1.2){
+ if(x-r< -230||x+r>166||z-r< -210||z+r>166)return true;
+ if(z< -160&&!inMarinaBasin(x,z,r))return true;
+ return overlapsBuilding(x,z,r);
+}
 function carHitsBuilding(x,z,yaw){
  const halfWidth=1.12,halfLength=2.12,fx=Math.sin(yaw),fz=Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  for(const b of buildingColliders){
@@ -409,14 +481,14 @@ function carHitsBuilding(x,z,yaw){
 }
 function moveCar(dx,dz){
  const nx=activeCar.position.x+dx,nz=activeCar.position.z+dz,yaw=activeCar.rotation.y;
- if(nx<-230||nx>166||nz<-166||nz>166){carSpeed=0;return;}
+ if(carOutOfBounds(nx,nz)){carSpeed=0;return;}
  if(!carHitsBuilding(nx,activeCar.position.z,yaw))activeCar.position.x=nx;else carSpeed=0;
  if(!carHitsBuilding(activeCar.position.x,nz,yaw))activeCar.position.z=nz;else carSpeed=0;
 }
 function resetPosition(){activeCar.position.set(5,0,5);activeCar.rotation.y=0;carSpeed=0;if(inCar)toast('VEÍCULO REPOSICIONADO');else toast('VEÍCULO DEVOLVIDO À PRAÇA')}
 const map=document.querySelector('#map'),ctx=map.getContext('2d'),MAP_SCALE=.65;
 // Navegação por interseções: o GPS usa a malha real de ruas e evita os terrenos fechados.
-function getRoadRoute(from,to){
+function getGridRoadRoute(from,to){
  const nearest=p=>Math.max(0,Math.min(roadLines.length-1,Math.round((p+150)/30)));
  const sx=nearest(from.x),sz=nearest(from.z),tx=nearest(to.x),tz=nearest(to.z);
  const key=(x,z)=>x+','+z,queue=[[sx,sz]],prev=new Map([[key(sx,sz),null]]);
@@ -435,6 +507,17 @@ function getRoadRoute(from,to){
  const points=[new THREE.Vector3(from.x,.12,from.z)];
  if(found){let k=key(tx,tz),nodes=[];while(k){const [x,z]=k.split(',').map(Number);nodes.push(new THREE.Vector3(roadLines[x],.12,roadLines[z]));k=prev.get(k)}nodes.reverse();points.push(...nodes)}
  else points.push(new THREE.Vector3(roadLines[sx],.12,roadLines[sz]),new THREE.Vector3(roadLines[tx],.12,roadLines[tz]));
+ points.push(new THREE.Vector3(to.x,.12,to.z));
+ return points.filter((p,i,a)=>i===0||p.distanceTo(a[i-1])>.5);
+}
+function getRoadRoute(from,to){
+ if(to.x>=-170)return getGridRoadRoute(from,to);
+ const connectorZ=to.z>=0?103:-60;
+ const gridZ=to.z>=0?90:-60;
+ const points=getGridRoadRoute(from,new THREE.Vector3(-150,.12,gridZ));
+ points.push(new THREE.Vector3(-150,.12,connectorZ));
+ points.push(new THREE.Vector3(-220,.12,connectorZ));
+ points.push(new THREE.Vector3(-220,.12,THREE.MathUtils.clamp(to.z,-130,110)));
  points.push(new THREE.Vector3(to.x,.12,to.z));
  return points.filter((p,i,a)=>i===0||p.distanceTo(a[i-1])>.5);
 }
