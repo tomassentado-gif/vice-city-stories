@@ -217,14 +217,14 @@ const CITY_PLAN={
   {id:'apartment',x:135,z:135},{id:'starting-plaza',x:15,z:15}
  ],
  pointsOfInterest:[
-  {id:'cafe',name:'CAFÉ SUNSET',x:45,z:-45,category:'food',color:'#ffbd72',missionIndex:0},
-  {id:'motel',name:'MOTEL OCEAN',x:-15,z:-45,category:'hotel',color:'#ffbd72',missionIndex:1},
-  {id:'market',name:'MERCADO CENTRAL',x:45,z:45,category:'shop',color:'#d7b45d',missionIndex:2},
-  {id:'hospital',name:'HOSPITAL',x:-190,z:75,category:'service',color:'#8ed1df'},
-  {id:'marina',name:'MARINA',x:105,z:-183,category:'waterfront',color:'#8ed1df'},
-  {id:'stadium',name:'ESTÁDIO',x:-190,z:-90,category:'sports',color:'#8ed1df'},
-  {id:'garage',name:'GARAGEM / OFICINA',x:15,z:23,category:'vehicle',color:'#f0c64e'},
-  {id:'apartment',name:'APARTAMENTO',x:135,z:123,category:'home',color:'#8ed1df'}
+  {id:'cafe',name:'CAFÉ',title:'CAFÉ SUNSET',icon:'coffee',x:45,z:-45,category:'food',color:'#ffbd72',missionIndex:0},
+  {id:'motel',name:'MOTEL',title:'MOTEL OCEAN',icon:'hotel',x:-15,z:-45,category:'hotel',color:'#ffbd72',missionIndex:1},
+  {id:'market',name:'MERCADO',title:'MERCADO CENTRAL',icon:'shopping-bag',x:45,z:45,category:'shop',color:'#d7b45d',missionIndex:2},
+  {id:'hospital',name:'HOSPITAL',title:'HOSPITAL GERAL',icon:'hospital',x:-190,z:75,category:'service',color:'#8ed1df'},
+  {id:'marina',name:'MARINA',title:'MARINA VICE CITY',icon:'anchor',x:105,z:-183,category:'waterfront',color:'#8ed1df'},
+  {id:'stadium',name:'ESTÁDIO',title:'ESTÁDIO MUNICIPAL',icon:'trophy',x:-190,z:-90,category:'sports',color:'#8ed1df'},
+  {id:'garage',name:'GARAGEM',title:'GARAGEM / OFICINA',icon:'car',x:15,z:23,category:'vehicle',color:'#f0c64e'},
+  {id:'apartment',name:'APARTAMENTO',title:'APARTAMENTO',icon:'house',x:135,z:123,category:'home',color:'#8ed1df'}
  ]
 };
 function getCityDistrict(x,z){
@@ -275,7 +275,7 @@ function queueFacadeInstance(list,x,y,z){
 const parkTreeGeometry=new THREE.SphereGeometry(1.15,10,8),parkTreeMaterial=mat(0x58744d),parkTrunkMaterial=mat(0x806044),parkGroundMaterials=[mat(0x79936a),mat(0x88a071)],parkPathMaterial=mat(0xc8b995);
 function buildPocketPark(block){
  const x=block.x,z=block.z,grass=parkGroundMaterials[(Math.abs(block.x+block.z)/30)%2|0];
- box(scene,x,-.055,z,15.2,.12,15.2,grass,false);
+ box(scene,x,-.055,z,14,.12,14,grass,false);
  box(scene,x,.012,z,1.5,.035,14,parkPathMaterial,false);box(scene,x,.012,z,14,.035,1.5,parkPathMaterial,false);
  for(const dx of [-5,5])for(const dz of [-5,5]){
   box(scene,x+dx,.9,z+dz,.35,1.8,.35,parkTrunkMaterial,false);
@@ -293,7 +293,7 @@ for(const block of cityBlocks){
  const profile=buildingProfiles[block.use]||buildingProfiles.mixed;
  const w=profile.minW+rand()*(profile.maxW-profile.minW),d=profile.minD+rand()*(profile.maxD-profile.minD),h=profile.minH+rand()*(profile.maxH-profile.minH);
  const bx=cx+(rand()-.5)*.8,bz=cz+(rand()-.5)*.8;
- box(scene,bx,-.015,bz,15.2,.22,15.2,sidewalk,false);
+ box(scene,bx,-.015,bz,14,.22,14,sidewalk,false);
  const palette=block.district.palette,bm=mat(palette[Math.floor(rand()*palette.length)]);
  box(scene,bx,h/2,bz,w,h,d,bm);
  box(scene,bx,h+.18,bz,w*.78,.36,d*.78,mat(0x737b7b));
