@@ -1091,7 +1091,7 @@ function toggleCafe(){
 function toggleMarina(){
  if(insideMarina){exitInterior();return}
  if(inCar||insideHome||insideWorkshop||insideCafe||Math.hypot(player.position.x-105,player.position.z+147)>12){toast('APROXIMA-TE DA ENTRADA DA MARINA, A PÉ');return}
- insideMarina=true;marinaGroup.visible=true;player.position.set(360,50.15,308.5);heading=Math.PI;player.rotation.y=heading;setInteriorUI('marina');toast('MARINA VICE CITY · CLUBE NÁUTICO');
+ insideMarina=true;marinaGroup.visible=true;player.position.set(360,50.15,304);heading=0;player.rotation.y=heading;setInteriorUI('marina');toast('MARINA VICE CITY · CLUBE NÁUTICO');
 }
 function toggleNearbyInterior(){
  if(insideWorkshop||insideCafe||insideMarina){exitInterior();return}
