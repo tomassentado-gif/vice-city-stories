@@ -116,7 +116,7 @@ body.in-interior #mapwrap,body.in-interior #gps-label,body.in-interior #mission,
 #map-coordinates{color:#e9b36f}
 body.map-open #top,body.map-open #mission,body.map-open #stats,body.map-open #gps-label,body.map-open #player-hud,body.map-open #vehicle-hud,body.map-open #phone,body.map-open #phone-hint,body.map-open #controls,body.map-open #locations,body.map-open #touch-controls{display:none!important}
 @media(max-width:760px){
- #mapwrap.expanded{inset:7px}
+ #mapwrap.expanded{inset:7px;width:auto;height:auto}
  #mapwrap.expanded #map-title{flex-basis:46px;height:46px;padding:0 10px}
  #mapwrap.expanded #map-area{font-size:12px}
  #mapwrap.expanded #map-layout{grid-template-columns:minmax(0,1fr) 174px}
@@ -1406,7 +1406,18 @@ const mapView={centerX:-32,centerZ:-20,zoom:1,dragging:false,downX:0,downY:0,las
 let selectedMapPOI=null,lastMapDpr=0;
 const mapCategoryStyles={food:{label:'Cafés e restauração',symbol:'C',color:'#d58b62'},hotel:{label:'Hotéis e motel',symbol:'H',color:'#c66d72'},shop:{label:'Comércio e lojas',symbol:'$',color:'#d0aa5d'},service:{label:'Serviços e hospital',symbol:'+',color:'#6ea9c2'},waterfront:{label:'Marina e waterfront',symbol:'M',color:'#438da4'},sports:{label:'Desporto e estádio',symbol:'S',color:'#7a9a75'},vehicle:{label:'Garagem e veículos',symbol:'G',color:'#d3b06b'},home:{label:'Apartamento',symbol:'A',color:'#8999bd'}};
 function updateMapSelection(){const name=document.querySelector('#map-selection-name'),info=document.querySelector('#map-selection-info'),clear=document.querySelector('#map-clear-selection');if(!selectedMapPOI){name.textContent='Nenhum local selecionado';info.textContent='Seleciona um símbolo no mapa.';clear.style.display='none';return}name.textContent=selectedMapPOI.title||selectedMapPOI.name;info.textContent=getCityDistrict(selectedMapPOI.x,selectedMapPOI.z).name+' · X '+Math.round(selectedMapPOI.x)+' · Z '+Math.round(selectedMapPOI.z);clear.style.display='inline-block'}
-function setMapFilter(category){if(category==='all'){for(const k of Object.keys(mapView.filters))mapView.filters[k]=true}else if(Object.prototype.hasOwnProperty.call(mapView.filters,category))mapView.filters[category]=!mapView.filters[category];document.querySelectorAll('[data-map-filter]').forEach(button=>{const key=button.dataset.mapFilter;button.classList.toggle('active',key==='all'?Object.values(mapView.filters).every(Boolean):!!mapView.filters[key])});drawMap()}
+function setMapFilter(category){
+ if(category==='all'){for(const k of Object.keys(mapView.filters))mapView.filters[k]=true}
+ else if(Object.prototype.hasOwnProperty.call(mapView.filters,category)){
+  mapView.filters[category]=!mapView.filters[category];
+  if(!mapView.filters[category]&&selectedMapPOI&&selectedMapPOI.category===category){selectedMapPOI=null;updateMapSelection()}
+ }
+ document.querySelectorAll('[data-map-filter]').forEach(button=>{
+  const key=button.dataset.mapFilter;
+  button.classList.toggle('active',key==='all'?Object.values(mapView.filters).every(Boolean):!!mapView.filters[key]);
+ });
+ drawMap();
+}
 function resizeMapCanvas(){const rect=map.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));if(width!==map.width||height!==map.height||dpr!==lastMapDpr){map.width=width;map.height=height;lastMapDpr=dpr}ctx.setTransform(dpr,0,0,dpr,0,0);return {width:rect.width,height:rect.height}}
 function getMapProjection(width,height){const actor=inCar?activeCar:player;if(mapExpanded){const scale=Math.min((width-54)/425,(height-54)/400)*mapView.zoom;return {scale,cx:width/2,cy:height/2,centerX:mapView.centerX,centerZ:mapView.centerZ,width,height}}return {scale:Math.min(width,height)/240,cx:width/2,cy:height/2,centerX:actor.position.x,centerZ:actor.position.z,width,height}}
 function mapPointToScreen(x,z,view){return {x:view.cx+(x-view.centerX)*view.scale,y:view.cy+(z-view.centerZ)*view.scale}}
