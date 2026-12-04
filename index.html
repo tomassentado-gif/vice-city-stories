@@ -193,6 +193,7 @@ body.map-open #top,body.map-open #mission,body.map-open #stats,body.map-open #gp
 </div>
 <div id="workshop-panel" class="interior-panel"><h3>OFICINA SUNSET</h3><p>Melhora o teu veículo. As melhorias ficam guardadas neste dispositivo e aplicam-se à tua condução.</p><button id="buy-engine" type="button" data-buy="engine">MOTOR AFINADO<span>Mais aceleração e velocidade · € 450</span></button><button id="buy-handling" type="button" data-buy="handling">DIREÇÃO E SUSPENSÃO<span>Direção mais rápida · € 350</span></button><button id="buy-paint" type="button" data-buy="paint">PINTURA PREMIUM<span>Cor exclusiva para o veículo · € 150</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DA OFICINA · I</button></div>
 <div id="cafe-panel" class="interior-panel"><h3>CAFÉ SUNSET</h3><p>Faz uma pausa antes de voltares às ruas de Vice City.</p><button id="buy-coffee" type="button">COMPRAR CAFÉ<span>Recupera toda a resistência · € 15</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DO CAFÉ · I</button></div>
+ <div id="marina-panel" class="interior-panel"><h3>MARINA VICE CITY</h3><p>O clube náutico da cidade. Descobre o cais, consulta a carta e fala com o capitão.</p><button id="marina-chart" type="button">CONSULTAR CARTA NÁUTICA<span>Rotas costeiras, ancoradouros e zonas de navegação</span></button><button id="marina-captain" type="button">FALAR COM O CAPITÃO<span>Informações sobre a marina e os barcos</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DA MARINA · I</button></div>
 <div id="toast"></div>
 <div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 19.0 · GAMEPLAY OVERHAUL</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Concluíste cinco trabalhos por Vice City, do centro à zona hospitalar e ao estádio.</p><h2 style="color:#ffb35c">+ € 1 300</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
@@ -944,7 +945,7 @@ for(const [x,z] of [[-15,-45],[45,-45],[45,45]])buildingColliders.push({minX:x-6
 
 // V9.0 — marcadores luminosos para identificar os dois locais pessoais.
 function makeLocationBeacon(x,z,color){const group=new THREE.Group();group.position.set(x,0,z);const ring=new THREE.Mesh(new THREE.TorusGeometry(2,.16,8,28),new THREE.MeshBasicMaterial({color}));ring.rotation.x=-Math.PI/2;ring.position.y=.18;group.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3.8,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.35}));beam.position.y=2;group.add(beam);const cap=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),new THREE.MeshBasicMaterial({color}));cap.position.y=4;group.add(cap);scene.add(group);return group}
-const apartmentBeacon=makeLocationBeacon(135,123,0x8ed1df);const garageBeacon=makeLocationBeacon(15,29,0xf0c64e);const cafeBeacon=makeLocationBeacon(54,-45,0xffbd72);
+const apartmentBeacon=makeLocationBeacon(135,123,0x8ed1df);const garageBeacon=makeLocationBeacon(15,29,0xf0c64e);const cafeBeacon=makeLocationBeacon(54,-45,0xffbd72);const marinaBeacon=makeLocationBeacon(105,-146,0x8ed1df);
 // V8.0 — apartamento seguro, acessível a partir da entrada exterior.
 const homeGroup=new THREE.Group();homeGroup.position.set(135,0,135);scene.add(homeGroup);
 const homeFloor=mat(0x8b7967),homeWall=mat(0xd9cbb5),homeDark=mat(0x35414a),homeAccent=mat(0xc77d58);
@@ -972,6 +973,7 @@ function toggleHome(){
 // Duas salas físicas fora do mapa principal: oficina e café.
 const workshopGroup=new THREE.Group();workshopGroup.position.set(300,50,300);scene.add(workshopGroup);
 const cafeGroup=new THREE.Group();cafeGroup.position.set(330,50,300);scene.add(cafeGroup);
+const marinaGroup=new THREE.Group();marinaGroup.position.set(360,50,300);scene.add(marinaGroup);
 function buildInteriorRoom(group,theme){
  const floor=theme==='workshop'?mat(0x3e474b):mat(0x776b5e),wall=theme==='workshop'?mat(0x56636a):mat(0xd8c6a9),accent=theme==='workshop'?mat(0xe3a45e):mat(0xb96f50),darkRoom=mat(0x1e2b32);
  box(group,0,0,0,16,.22,16,floor,false);
@@ -997,14 +999,82 @@ function buildInteriorRoom(group,theme){
  group.visible=false;
 }
 buildInteriorRoom(workshopGroup,'workshop');buildInteriorRoom(cafeGroup,'cafe');
+function makeMarinaSign(group,label,x,y,z,w=8,h=1.5){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#153744';ctx.fillRect(0,0,1024,256);ctx.strokeStyle='#e7b66e';ctx.lineWidth=12;ctx.strokeRect(16,16,992,224);
+ ctx.fillStyle='#f6e5c7';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 82px Arial';ctx.fillText(label,512,126);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texture}));sign.position.set(x,y,z);group.add(sign);return sign;
+}
+function buildMarinaInterior(group){
+ const cream=mat(0xe4ddca),marble=mat(0xb9b5a8),darkTeal=mat(0x173943),wood=mat(0x684a35),warmWood=mat(0x9a704e),gold=mat(0xc69a59),leather=mat(0x365b5c),navy=mat(0x263e50),metal=mat(0x879497,.38,.72),plant=mat(0x356647),red=mat(0x9c5e50);
+ const glassMarine=new THREE.MeshStandardMaterial({color:0x74b9c3,roughness:.2,metalness:.18,transparent:true,opacity:.48});
+ box(group,0,-.12,0,26,.24,22,marble,false);box(group,0,-.12,-15,26,.24,8,warmWood,false);
+ for(let z=-18.5;z<=-11.5;z+=1.25)box(group,0,.012,z,25.6,.025,.045,wood,false);
+ for(let x=-11.5;x<=11.5;x+=1.8)box(group,x,.025,0,.035,.025,21,cream,false);
+ box(group,-12.9,4.15,0,.28,8.3,22,cream,false);box(group,12.9,4.15,0,.28,8.3,22,cream,false);
+ box(group,-9.6,4.15,11.05,6.6,8.3,.3,cream,false);box(group,9.6,4.15,11.05,6.6,8.3,.3,cream,false);
+ box(group,0,8.25,0,26,.3,22,darkTeal,false);box(group,0,.3,10.96,6.2,.6,.35,wood,false);
+ for(const x of [-8,8]){box(group,x,4.25,-10.92,7.3,6.8,.12,glassMarine,false);for(const dx of [-3.6,0,3.6])box(group,x+dx,4.25,-10.78,.12,7,.2,metal,false);box(group,x,4.25,-10.75,7.5,.12,.22,metal,false);box(group,x,.82,-10.75,7.5,.12,.22,metal,false)}
+ for(const x of [-3.2,3.2])box(group,x,4.1,-10.75,.16,7.7,.3,gold,false);
+ box(group,0,8.05,-10.7,26,.35,.45,cream,false);box(group,0,.22,-10.7,25.8,.22,.25,wood,false);
+ makeMarinaSign(group,'MARINA VICE CITY',0,6.65,-10.68,10,1.8);
+ const ceilingLight=new THREE.PointLight(0xffdfb0,1.45,34);ceilingLight.position.set(0,7.25,0);group.add(ceilingLight);
+ for(const x of [-8,0,8]){const lamp=new THREE.PointLight(0xffc984,.85,15);lamp.position.set(x,5.9,4);group.add(lamp)}
+ const barLight=new THREE.PointLight(0x73c0ca,.65,12);barLight.position.set(8,3.4,-5);group.add(barLight);
+ // Receção.
+ box(group,-8,1.05,6.7,6.8,1.8,1.5,wood,false);box(group,-8,2,6.7,7,.16,1.65,cream,false);box(group,-8,1.6,5.91,5.9,.12,.08,gold,false);makeMarinaSign(group,'WELCOME ABOARD',-8,3.25,5.88,5.2,.9);
+ // Lounge.
+ function sofa(x,z,r=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=r;group.add(g);box(g,0,.52,0,4,.65,1.35,leather,false);box(g,0,1.05,-.52,4,.85,.3,navy,false);for(const sx of [-1.72,1.72])box(g,sx,.9,0,.38,.8,1.42,cream,false)}
+ sofa(-2.2,1.1);sofa(3.2,1.2,Math.PI);box(group,.6,.52,-.65,3,.12,1.8,warmWood,false);
+ for(const x of [-.65,1.85])for(const z of [-1.3,0])box(group,x,.25,z,.1,.5,.1,metal,false);
+ for(const [x,z,r] of [[-5,-2,.25],[5,-2,-.25]]){const seat=new THREE.Group();seat.position.set(x,0,z);seat.rotation.y=r;group.add(seat);box(seat,0,.55,0,1.8,.65,1.5,red,false);box(seat,0,1,-.55,1.8,.85,.28,red,false)}
+ function plantPot(x,z){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.42,.34,.7,12),mat(0xb27c55));pot.position.set(x,.35,z);group.add(pot);for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.22,1.8,7),plant);leaf.position.set(x+Math.sin(i*2.4)*.35,1.55,z+Math.cos(i*2.4)*.35);leaf.rotation.z=Math.sin(i*2.4)*.55;group.add(leaf)}}
+ plantPot(-11,7);plantPot(11,7);plantPot(-11,-8);plantPot(11,-8);
+ // Bar junto às janelas.
+ box(group,8,1.2,-5.6,7.1,1.7,1.6,darkTeal,false);box(group,8,2.1,-5.6,7.4,.18,1.9,gold,false);box(group,8,2.25,-5.6,7.1,.12,1.6,wood,false);
+ for(let i=0;i<6;i++){const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.65,8),i%2?glassMarine:mat(0x8caa78));bottle.position.set(5.2+i*1.1,2.65,-5.55);group.add(bottle)}
+ for(let i=0;i<4;i++){const stool=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.16,12),gold);stool.position.set(5.4+i*1.65,.85,-3.9);group.add(stool);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,.75,8),metal);leg.position.set(5.4+i*1.65,.43,-3.9);group.add(leg)}
+ makeMarinaSign(group,'CLUB LOUNGE',8,4.1,-10.66,5.6,1);
+ // Gabinete do capitão.
+ box(group,-8,1.25,-4.7,8,.18,1.1,wood,false);box(group,-8,2,-4.7,8,.12,1.1,gold,false);box(group,-11.8,1.3,-1.7,.18,2.6,5.5,cream,false);box(group,-4.2,1.3,-1.7,.18,2.6,5.5,cream,false);
+ box(group,-8,2.7,-8.25,7.5,.14,.18,gold,false);makeMarinaSign(group,'CAPITANIA',-8,3.45,-8.1,5.4,.9);
+ box(group,-8,1.65,-5,4.6,.2,2.8,warmWood,false);box(group,-8,1.78,-5,3.8,.025,2.1,mat(0xc4d1b6),false);
+ for(let i=-1;i<=1;i++){box(group,-8+i*.85,1.81,-5,.035,.02,1.9,teal,false);box(group,-8,1.81,-5+i*.55,3.4,.02,.035,teal,false)}
+ const chartPin=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),red);chartPin.position.set(-7.3,1.95,-4.5);group.add(chartPin);
+ const captain=new THREE.Group();captain.position.set(-8,0,-7.1);group.add(captain);box(captain,0,1.5,0,.8,1.25,.48,navy,false);box(captain,0,.55,0,.72,.95,.46,darkTeal,false);
+ const capHead=new THREE.Mesh(new THREE.SphereGeometry(.32,14,12),mat(0xc9916d));capHead.position.y=2.35;captain.add(capHead);box(captain,0,2.62,0,.72,.18,.62,cream,false);box(captain,0,2.77,0,.48,.18,.42,navy,false);
+ for(const side of [-1,1])box(captain,side*.52,1.65,0,.22,.95,.24,navy,false);
+ // Oficina técnica e motor exposto.
+ box(group,8,1,-.8,7.2,1.8,1.1,metal,false);for(const y of [1.1,2.2,3.3])box(group,8,y,-1.45,7.2,.12,1.6,wood,false);
+ for(let i=0;i<5;i++){box(group,5.1+i*1.35,1.65,-1.3,.8,.85,.8,i%2?red:gold,false);box(group,5.1+i*1.35,2.75,-1.3,.65,.85,.75,navy,false)}
+ const engine=new THREE.Group();engine.position.set(8,0,3.5);group.add(engine);box(engine,0,1.15,0,2.8,1.5,1.9,metal,false);box(engine,0,2,0,1.5,.35,1.1,darkTeal,false);
+ for(let x=-.9;x<=.9;x+=.6){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.1,10),gold);pipe.position.set(x,2.55,0);engine.add(pipe)}
+ for(const x of [-10.5,10.5]){box(group,x,1.5,2,.75,2.8,.8,red,false);box(group,x,2.95,2,.9,.16,.9,gold,false)}
+ makeMarinaSign(group,'MANUTENÇÃO',8,4.15,1.2,5.8,.9);
+ // Coletes e equipamento náutico.
+ box(group,1,1.3,-7.7,3.4,1.8,.7,wood,false);box(group,1,2.28,-7.68,3.1,.12,.65,cream,false);
+ for(let i=0;i<3;i++){const jacket=box(group,-.2+i*1.1,2.95,-7.4,.7,.95,.22,red,false);jacket.rotation.z=(i-1)*.08}
+ box(group,3.3,1.7,-7.5,1.2,.65,.6,darkTeal,false);
+ // Terraço, mesas e guarda-sóis.
+ for(const x of [-12.5,12.5])box(group,x,1,-15,.18,2,8,gold,false);box(group,0,1,-19,25,2,.18,gold,false);
+ for(const x of [-10,-5,0,5,10])box(group,x,1,-19,.12,2,.2,cream,false);
+ function terraceTable(x,z){const top=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.16,16),cream);top.position.set(x,1.2,z);group.add(top);const leg=new THREE.Mesh(new THREE.CylinderGeometry(.1,.13,1.1,10),metal);leg.position.set(x,.62,z);group.add(leg);for(const side of [-1,1]){box(group,x+side*1.35,.55,z,.72,.75,.72,leather,false);box(group,x+side*1.35,.98,z-.25,.72,.18,.18,wood,false)}const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3.1,8),gold);pole.position.set(x,2.75,z);group.add(pole);const canopy=new THREE.Mesh(new THREE.ConeGeometry(1.7,.55,12),mat(0xe9d2a8));canopy.position.set(x,4.45,z);group.add(canopy)}
+ terraceTable(-7,-15.5);terraceTable(0,-15.5);terraceTable(7,-15.5);
+ box(group,0,-.45,-25,30,.12,9,mat(0x3e8797),false);for(let i=0;i<8;i++)box(group,-13+i*3.7,-.36,-23,.9,.025,5,glassMarine,false);
+ group.visible=false;
+}
+buildMarinaInterior(marinaGroup);
 function setInteriorUI(kind){
  document.body.classList.toggle('in-interior',kind!==null);
  document.querySelector('#workshop-panel').classList.toggle('open',kind==='workshop');
  document.querySelector('#cafe-panel').classList.toggle('open',kind==='cafe');
+  document.querySelector('#marina-panel').classList.toggle('open',kind==='marina');
 }
 function exitInterior(){
  if(insideWorkshop){insideWorkshop=false;workshopGroup.visible=false;player.position.set(15,0,32);toast('SAÍSTE DA OFICINA')}
  else if(insideCafe){insideCafe=false;cafeGroup.visible=false;player.position.set(54,0,-45);toast('SAÍSTE DO CAFÉ SUNSET')}
+ else if(insideMarina){insideMarina=false;marinaGroup.visible=false;player.position.set(105,0,-147);toast('SAÍSTE DA MARINA VICE CITY')}
  else return;
  setInteriorUI(null);
 }
@@ -1018,12 +1088,18 @@ function toggleCafe(){
  if(inCar||insideHome||insideWorkshop||Math.hypot(player.position.x-54,player.position.z+45)>9){toast('APROXIMA-TE DA ENTRADA DO CAFÉ SUNSET, A PÉ');return}
  insideCafe=true;cafeGroup.visible=true;player.position.set(330,50.15,304);heading=0;player.rotation.y=heading;setInteriorUI('cafe');toast('CAFÉ SUNSET · FAZ UMA PAUSA');
 }
+function toggleMarina(){
+ if(insideMarina){exitInterior();return}
+ if(inCar||insideHome||insideWorkshop||insideCafe||Math.hypot(player.position.x-105,player.position.z+147)>12){toast('APROXIMA-TE DA ENTRADA DA MARINA, A PÉ');return}
+ insideMarina=true;marinaGroup.visible=true;player.position.set(360,50.15,308.5);heading=Math.PI;player.rotation.y=heading;setInteriorUI('marina');toast('MARINA VICE CITY · CLUBE NÁUTICO');
+}
 function toggleNearbyInterior(){
- if(insideWorkshop||insideCafe){exitInterior();return}
+ if(insideWorkshop||insideCafe||insideMarina){exitInterior();return}
  if(inCar){toast('SAI DO VEÍCULO PARA ENTRAR NUM INTERIOR');return}
  if(Math.hypot(player.position.x-15,player.position.z-29)<13){toggleWorkshop();return}
  if(Math.hypot(player.position.x-54,player.position.z+45)<9){toggleCafe();return}
- toast('APROXIMA-TE DA OFICINA OU DO CAFÉ SUNSET');
+ if(Math.hypot(player.position.x-105,player.position.z+147)<12){toggleMarina();return}
+ toast('APROXIMA-TE DA OFICINA, DO CAFÉ SUNSET OU DA MARINA');
 }
 
 // Player character.
@@ -1278,7 +1354,7 @@ const missions=[
 const checkpoints=missions.map(m=>m.point);
 const rings=[];checkpoints.forEach(p=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.23,8,32),yellow);ring.rotation.x=Math.PI/2;ring.position.set(p.x,1.5,p.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4,8),new THREE.MeshBasicMaterial({color:0xffbb66,transparent:true,opacity:.28}));beam.position.set(p.x,2,p.z);scene.add(beam);rings.push(ring)});
 let checkpointIndex=0,gameStarted=false,missionStarted=false,missionDone=false,inCar=false,activeCar=car,carSpeed=0,heading=0,toastTimer,cameraMode='third',mapExpanded=false,stamina=100,phoneOpen=false,health=100,armor=50;
-let money=250,insideWorkshop=false,insideCafe=false;
+let money=250,insideWorkshop=false,insideCafe=false,insideMarina=false;
 const workshopUpgrades={engine:false,handling:false,paint:false};
 try{
  const savedMoney=localStorage.getItem('viceCityMoney');
@@ -1355,6 +1431,11 @@ document.querySelector('#workshop-panel').addEventListener('click',e=>{
 });
 document.querySelector('#cafe-panel').addEventListener('click',e=>{
  if(e.target.closest('#buy-coffee'))buyCoffee();
+ if(e.target.closest('[data-exit-interior]'))toggleNearbyInterior();
+});
+document.querySelector('#marina-panel').addEventListener('click',e=>{
+ if(e.target.closest('#marina-chart'))toast('CARTA NÁUTICA · OCEAN DRIVE, EAST BAY E ANCORADOUROS DA BAÍA');
+ if(e.target.closest('#marina-captain'))toast('CAPITÃO MIGUEL · BEM-VINDO AO CLUBE. O CAIS ESTÁ ABERTO AOS VISITANTES.');
  if(e.target.closest('[data-exit-interior]'))toggleNearbyInterior();
 });
 function updateObjective(){
@@ -1734,18 +1815,18 @@ if(inCar){
  moveCar(Math.sin(activeCar.rotation.y)*carSpeed*dt,Math.cos(activeCar.rotation.y)*carSpeed*dt);
  document.querySelector('#speed').textContent=String(Math.round(Math.abs(carSpeed)*5)).padStart(3,'0');document.querySelector('#gear').textContent=carSpeed>1?'D':carSpeed< -1?'R':'N';document.querySelector('#vehicle-hud').style.display='flex';document.querySelector('#player-state').textContent='A CONDUZIR'
 }
-else{const move=forward*(keys.shift?9:5.5)*dt;heading+=turn*dt*2.4;player.rotation.y=heading;const nx=player.position.x+Math.sin(heading)*move,nz=player.position.z+Math.cos(heading)*move;if(insideWorkshop||insideCafe){const centerX=insideWorkshop?300:330,centerZ=300;player.position.x=THREE.MathUtils.clamp(nx,centerX-5.8,centerX+5.8);player.position.z=THREE.MathUtils.clamp(nz,centerZ-5.8,centerZ+5.8)}else if(insideHome){player.position.x=THREE.MathUtils.clamp(nx,127,143);player.position.z=THREE.MathUtils.clamp(nz,128,142)}else{if(!collides(nx,player.position.z,.65))player.position.x=nx;if(!collides(player.position.x,nz,.65))player.position.z=nz}document.querySelector('#speed').textContent='000';document.querySelector('#gear').textContent='N';document.querySelector('#vehicle-hud').style.display='none';document.querySelector('#player-state').textContent='A PÉ'}
+else{const move=forward*(keys.shift?9:5.5)*dt;heading+=turn*dt*2.4;player.rotation.y=heading;const nx=player.position.x+Math.sin(heading)*move,nz=player.position.z+Math.cos(heading)*move;if(insideWorkshop||insideCafe){const centerX=insideWorkshop?300:330,centerZ=300;player.position.x=THREE.MathUtils.clamp(nx,centerX-5.8,centerX+5.8);player.position.z=THREE.MathUtils.clamp(nz,centerZ-5.8,centerZ+5.8)}else if(insideMarina){player.position.x=THREE.MathUtils.clamp(nx,347.2,372.8);player.position.z=THREE.MathUtils.clamp(nz,281.5,310)}else if(insideHome){player.position.x=THREE.MathUtils.clamp(nx,127,143);player.position.z=THREE.MathUtils.clamp(nz,128,142)}else{if(!collides(nx,player.position.z,.65))player.position.x=nx;if(!collides(player.position.x,nz,.65))player.position.z=nz}document.querySelector('#speed').textContent='000';document.querySelector('#gear').textContent='N';document.querySelector('#vehicle-hud').style.display='none';document.querySelector('#player-state').textContent='A PÉ'}
 const actor=inCar?activeCar:player;
  rings.forEach((r,i)=>{r.rotation.z+=dt*.65;r.visible=missionStarted&&!missionDone&&i===checkpointIndex});
  sideJobRing.rotation.z+=dt*.7;sideJobRing.visible=sideJobActive;
- if(sideJobActive&&!insideHome&&!insideWorkshop&&!insideCafe&&actor.position.distanceTo(sideJobPoint)<8){sideJobActive=false;sideJobRing.visible=false;money+=150;syncMoney();toast('ENTREGA EXTRA CONCLUÍDA · +€150')}
-if(!insideWorkshop&&!insideCafe&&missionStarted&&!missionDone&&checkpointIndex<missions.length&&actor.position.distanceTo(checkpoints[checkpointIndex])<9){
+ if(sideJobActive&&!insideHome&&!insideWorkshop&&!insideCafe&&!insideMarina&&actor.position.distanceTo(sideJobPoint)<8){sideJobActive=false;sideJobRing.visible=false;money+=150;syncMoney();toast('ENTREGA EXTRA CONCLUÍDA · +€150')}
+if(!insideWorkshop&&!insideCafe&&!insideMarina&&missionStarted&&!missionDone&&checkpointIndex<missions.length&&actor.position.distanceTo(checkpoints[checkpointIndex])<9){
  const reward=missions[checkpointIndex].reward;
  checkpointIndex++;money+=reward;syncMoney();
  if(checkpointIndex>=missions.length){missionDone=true;updateObjective();document.querySelector('#complete').style.display='grid';toast('CAMPANHA CONCLUÍDA · +€'+reward);}
  else{updateObjective();toast('MISSÃO CONCLUÍDA · +€'+reward+' | PRÓXIMA: '+missions[checkpointIndex].title);}
 }
-if(cameraMode==='first'){const eyeY=actor.position.y+(inCar?1.35:1.68);const eyeOffset=inCar?.45:0;const eye=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*eyeOffset,eyeY,actor.position.z+Math.cos(actor.rotation.y)*eyeOffset);const look=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*24,eyeY,actor.position.z+Math.cos(actor.rotation.y)*24);camera.position.lerp(eye,1-Math.pow(.00001,dt));camera.lookAt(look)}else{const interior=insideWorkshop||insideCafe;const distance=interior?-7.5:-11,elevation=interior?3.4:8;const desired=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*distance,actor.position.y+elevation,actor.position.z+Math.cos(actor.rotation.y)*distance);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.position.x,actor.position.y+1.2,actor.position.z)}
+if(cameraMode==='first'){const eyeY=actor.position.y+(inCar?1.35:1.68);const eyeOffset=inCar?.45:0;const eye=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*eyeOffset,eyeY,actor.position.z+Math.cos(actor.rotation.y)*eyeOffset);const look=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*24,eyeY,actor.position.z+Math.cos(actor.rotation.y)*24);camera.position.lerp(eye,1-Math.pow(.00001,dt));camera.lookAt(look)}else{const interior=insideWorkshop||insideCafe||insideMarina;const distance=interior?-7.5:-11,elevation=interior?3.4:8;const desired=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*distance,actor.position.y+elevation,actor.position.z+Math.cos(actor.rotation.y)*distance);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.position.x,actor.position.y+1.2,actor.position.z)}
 gpsRefreshTimer+=dt;
 if(gpsRefreshTimer>=.2){
  const navigation=getNavigationTarget();
@@ -1754,7 +1835,7 @@ if(gpsRefreshTimer>=.2){
  gpsRefreshTimer=0;
 }
 const staminaPct=Math.round(stamina);document.querySelector('#stamina-bar').style.width=staminaPct+'%';document.querySelector('#stamina-value').textContent=staminaPct;document.querySelector('#health-bar').style.width=health+'%';document.querySelector('#health-value').textContent=health;document.querySelector('#armor-bar').style.width=armor+'%';document.querySelector('#armor-value').textContent=armor;
-const area=insideWorkshop?'OFICINA':insideCafe?'CAFÉ SUNSET':insideHome?'APARTAMENTO':getCityDistrict(actor.position.x,actor.position.z).name;document.querySelector('#map-area').textContent=area;document.querySelector('#district').textContent=area+' · VICE CITY · 1986';
+const area=insideWorkshop?'OFICINA':insideCafe?'CAFÉ SUNSET':insideMarina?'MARINA VICE CITY':insideHome?'APARTAMENTO':getCityDistrict(actor.position.x,actor.position.z).name;document.querySelector('#map-area').textContent=area;document.querySelector('#district').textContent=area+' · VICE CITY · 1986';
 mapRefreshTimer+=dt;if(mapRefreshTimer>=.1){drawMap();mapRefreshTimer=0}
 renderer.render(scene,camera);updatePerformance(now)}
 requestAnimationFrame(animate);
