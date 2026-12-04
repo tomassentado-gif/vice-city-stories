@@ -194,8 +194,8 @@ body.map-open #top,body.map-open #mission,body.map-open #stats,body.map-open #gp
 <div id="workshop-panel" class="interior-panel"><h3>OFICINA SUNSET</h3><p>Melhora o teu veículo. As melhorias ficam guardadas neste dispositivo e aplicam-se à tua condução.</p><button id="buy-engine" type="button" data-buy="engine">MOTOR AFINADO<span>Mais aceleração e velocidade · € 450</span></button><button id="buy-handling" type="button" data-buy="handling">DIREÇÃO E SUSPENSÃO<span>Direção mais rápida · € 350</span></button><button id="buy-paint" type="button" data-buy="paint">PINTURA PREMIUM<span>Cor exclusiva para o veículo · € 150</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DA OFICINA · I</button></div>
 <div id="cafe-panel" class="interior-panel"><h3>CAFÉ SUNSET</h3><p>Faz uma pausa antes de voltares às ruas de Vice City.</p><button id="buy-coffee" type="button">COMPRAR CAFÉ<span>Recupera toda a resistência · € 15</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DO CAFÉ · I</button></div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 18.0 · CITY MAP</p></div></div>
-<div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 19.0 · GAMEPLAY OVERHAUL</p></div></div>
+<div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Concluíste cinco trabalhos por Vice City, do centro à zona hospitalar e ao estádio.</p><h2 style="color:#ffb35c">+ € 1 300</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const canvas=document.querySelector('#game');
@@ -318,14 +318,14 @@ const CITY_PLAN={
  reservedBlocks:[
   {id:'motel',x:-15,z:-45},{id:'cafe',x:45,z:-45},{id:'market',x:45,z:45},
   {id:'apartment',x:135,z:135},{id:'starting-plaza',x:15,z:15},
-  {id:'downtown-parking',x:-45,z:15}
+  {id:'downtown-parking',x:-45,z:15},{id:'marina-parking',x:135,z:-135}
  ],
  pointsOfInterest:[
   {id:'cafe',name:'CAFÉ',title:'CAFÉ SUNSET',icon:'coffee',x:45,z:-45,category:'food',color:'#ffbd72',missionIndex:0},
   {id:'motel',name:'MOTEL',title:'MOTEL OCEAN',icon:'hotel',x:-15,z:-45,category:'hotel',color:'#ffbd72',missionIndex:1},
   {id:'market',name:'MERCADO',title:'MERCADO CENTRAL',icon:'shopping-bag',x:45,z:45,category:'shop',color:'#d7b45d',missionIndex:2},
   {id:'hospital',name:'HOSPITAL',title:'HOSPITAL GERAL',icon:'hospital',x:-190,z:75,category:'service',color:'#8ed1df'},
-  {id:'marina',name:'MARINA',title:'MARINA VICE CITY',icon:'anchor',x:105,z:-183,category:'waterfront',color:'#8ed1df'},
+  {id:'marina',name:'MARINA',title:'MARINA VICE CITY',icon:'anchor',x:135,z:-135,category:'waterfront',color:'#8ed1df'},
   {id:'stadium',name:'ESTÁDIO',title:'ESTÁDIO MUNICIPAL',icon:'trophy',x:-190,z:-90,category:'sports',color:'#8ed1df'},
   {id:'garage',name:'GARAGEM',title:'GARAGEM / OFICINA',icon:'car',x:15,z:23,category:'vehicle',color:'#f0c64e'},
   {id:'apartment',name:'APARTAMENTO',title:'APARTAMENTO',icon:'house',x:135,z:123,category:'home',color:'#8ed1df'}
@@ -528,6 +528,17 @@ function buildDowntownCarPark(x,z){
  addRoadNameSign('PARKING',x+8,z-5,0);
 }
 buildDowntownCarPark(-45,15);
+function buildMarinaCarPark(x,z){
+ const bayLine=mat(0xf4f0e2);
+ box(roadGroup,x,-.06,z,23,.12,20,sidewalk,false);
+ box(roadGroup,x,-.005,z,21,.07,18,asphalt,false);
+ box(roadGroup,x-12,.002,z,6,.035,7,asphalt,false);
+ for(let i=-3;i<=3;i++)box(roadGroup,x+i*2.7,.035,z,.08,.025,15,bayLine,false);
+ for(const end of [-1,1])box(roadGroup,x,.035,z+end*7.5,18.8,.025,.09,bayLine,false);
+ box(roadGroup,x-9.2,.026,z,.12,.025,1.1,yellow,false);
+ addRoadNameSign('MARINA PARKING',x+7,z-5,0);
+}
+buildMarinaCarPark(135,-135);
 let seed=27;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
 const cityBlocks=[];
 for(let ix=-5;ix<=4;ix++)for(let iz=-5;iz<=4;iz++){
@@ -1050,7 +1061,33 @@ function addTrafficCar(axis,lane,position,direction,colorIndex,speed){
  const horizontal=axis==='x';v.position.set(horizontal?position:lane,.02,horizontal?lane:position);
  v.rotation.y=horizontal?(direction>0?Math.PI/2:-Math.PI/2):(direction>0?0:Math.PI);
  scene.add(v);
- trafficCars.push({mesh:v,axis,lane,direction,cruiseSpeed:speed,speed:0,acceleration:5.5,braking:8});
+ trafficCars.push({mesh:v,axis,lane,direction,cruiseSpeed:speed,speed:0,acceleration:5.5,braking:8,isBus:false});
+}
+function makeCityBus(color=0xe6d6aa){
+ const g=new THREE.Group(),body=mat(color,.42,.3),windowMat=new THREE.MeshPhysicalMaterial({color:0x294a59,roughness:.18,metalness:.18,transparent:true,opacity:.9});
+ box(g,0,1.12,0,2.65,2.05,7.4,body);
+ box(g,0,2.19,-.08,2.48,.2,7.15,body,false);
+ box(g,0,1.56,3.72,2.3,.82,.08,windowMat,false);
+ box(g,0,1.56,-3.72,2.3,.82,.08,windowMat,false);
+ for(const side of [-1,1]){
+  box(g,side*1.335,1.59,0,.06,.82,6.6,windowMat,false);
+  for(let z=-2.7;z<=2.71;z+=1.35)box(g,side*1.37,1.59,z,.05,.92,.1,body,false);
+  for(const z of [-2.5,2.5]){
+   const wheel=new THREE.Mesh(carWheelGeometry,rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.34,.48,z);g.add(wheel);
+   const hub=new THREE.Mesh(carHubGeometry,rim);hub.rotation.z=Math.PI/2;hub.position.set(side*1.34,.48,z);g.add(hub);
+  }
+ }
+ box(g,0,.67,3.77,1.7,.24,.08,chrome,false);
+ box(g,0,2.03,3.82,1.3,.25,.08,dark,false);
+ box(g,0,2.04,3.87,.95,.1,.025,mat(0xf2bd68),false);
+ return g;
+}
+function addTrafficBus(axis,lane,position,direction,color,speed){
+ const v=makeCityBus(color);v.scale.setScalar(.9);
+ const horizontal=axis==='x';v.position.set(horizontal?position:lane,.02,horizontal?lane:position);
+ v.rotation.y=horizontal?(direction>0?Math.PI/2:-Math.PI/2):(direction>0?0:Math.PI);
+ scene.add(v);
+ trafficCars.push({mesh:v,axis,lane,direction,cruiseSpeed:speed,speed:0,acceleration:3.6,braking:7.5,isBus:true});
 }
 for(let i=0;i<12;i++){
  const road=roadLines[(i%7)+2],dir=i%2?1:-1;
@@ -1065,6 +1102,8 @@ for(let i=0;i<CITY_PLAN.roads.avenues.length;i++){
   addTrafficCar(axis,lane,position,direction,12+i*2+(direction>0?0:1),6.2+(i%2)*.7);
  }
 }
+addTrafficBus('x',getTrafficLaneCoordinate('x',60,1),-105,1,0xe2c993,4.7);
+addTrafficBus('z',getTrafficLaneCoordinate('z',90,-1),-95,-1,0xd7d9d4,4.5);
 // Peões simples a circular nos passeios.
 const pedestrians=[],pedestrianHeadGeometry=new THREE.SphereGeometry(.19,10,8),pedestrianLimbGeometry=new THREE.BoxGeometry(.16,.65,.18),skinMats=[mat(0xb87959),mat(0xd49a76),mat(0x8e624e),mat(0xe0b18b)],clothes=[mat(0x315c78),mat(0x9b514c),mat(0x47745f),mat(0xc1a05b),mat(0x5b526e)];
 function addPedestrian(x,z,axis,dir,index){
@@ -1085,6 +1124,16 @@ for(let i=0;i<24;i++){
  else addPedestrian(road+side*getSidewalkOffset('vertical',road),-145+(i*23)%285,'z',i%4<2?1:-1,i);
 }
 for(let i=0;i<6;i++)addPedestrian(-125+i*48,-143,'x',i%2?1:-1,24+i);
+function addCrossingPedestrian(x,z,axis,dir,index,range=10.5){
+ addPedestrian(x,z,axis,dir,index);
+ const person=pedestrians[pedestrians.length-1];
+ person.range=range;person.speed=.42;
+ person.crossing={vehicleAxis:axis==='x'?'z':'x',coordinate:axis==='x'?z:x,roadCoordinate:axis==='x'?x:z};
+}
+addCrossingPedestrian(-47,-120,'z',1,31);
+addCrossingPedestrian(17,60,'z',-1,32);
+addCrossingPedestrian(0,-47,'x',1,33);
+addCrossingPedestrian(90,47,'x',-1,34);
 // Candeeiros com luzes reais, ativadas no modo noturno.
 const streetLamps=[],lampLights=[];
 function addStreetLamp(x,z){
@@ -1162,7 +1211,26 @@ function updateTraffic(dt){
   if(heroVehicle){
    const lateral=v.axis==='x'?Math.abs(p.z-heroVehicle.position.z):Math.abs(p.x-heroVehicle.position.x);
    const ahead=(heroVehicle.position[coord]-current)*v.direction;
-   if(lateral<3.1&&ahead>0&&ahead<10)target=Math.min(target,Math.max(0,(ahead-4.8)*1.2));
+   if(lateral<3.6&&ahead>0&&ahead<14)target=Math.min(target,Math.max(0,(ahead-(v.isBus?6.5:5.2))*1.15));
+  }
+  for(const parked of cars){
+   if(parked===heroVehicle)continue;
+   const lateral=v.axis==='x'?Math.abs(p.z-parked.position.z):Math.abs(p.x-parked.position.x);
+   const ahead=(parked.position[coord]-current)*v.direction;
+   if(lateral<2.5&&ahead>0&&ahead<(v.isBus?16:12)){
+    const gap=ahead-(v.isBus?7:5);
+    target=Math.min(target,Math.max(0,gap*1.15));
+   }
+  }
+  for(const pedestrian of pedestrians){
+   const cross=pedestrian.crossing;
+   if(!cross||cross.vehicleAxis!==v.axis)continue;
+   const ahead=(cross.coordinate-current)*v.direction;
+   if(ahead<=0||ahead>16)continue;
+   const across=v.axis==='x'?pedestrian.mesh.position.z:pedestrian.mesh.position.x;
+   const inRoad=Math.abs(across-cross.roadCoordinate)<9;
+   const inLane=Math.abs(across-v.lane)<2.1;
+   if(inRoad&&inLane)target=0;
   }
   const rate=target<v.speed?v.braking:v.acceleration;
   v.speed+=THREE.MathUtils.clamp(target-v.speed,-rate*dt,rate*dt);
@@ -1202,7 +1270,9 @@ function updateLivingCity(dt){
 const missions=[
  {title:'ENTREGA EXPRESSA',desc:'Leva a encomenda até ao Café Sunset.',target:'Café Sunset',point:new THREE.Vector3(45,0,-32),reward:200},
  {title:'RECOLHA NO MOTEL',desc:'Vai buscar o pacote que ficou no motel.',target:'Motel Ocean',point:new THREE.Vector3(-15,0,-32),reward:250},
- {title:'ÚLTIMA ENTREGA',desc:'Entrega o pacote no Mercado Central.',target:'Mercado Central',point:new THREE.Vector3(45,0,32),reward:300}
+ {title:'ÚLTIMA ENTREGA',desc:'Entrega o pacote no Mercado Central.',target:'Mercado Central',point:new THREE.Vector3(45,0,32),reward:300},
+ {title:'RECADO NO HOSPITAL',desc:'Leva os documentos à entrada do Hospital Geral.',target:'Hospital Geral',point:new THREE.Vector3(-190,0,97),reward:250},
+ {title:'ENTREGA NO ESTÁDIO',desc:'Entrega o equipamento junto ao Estádio Municipal.',target:'Estádio Municipal',point:new THREE.Vector3(-190,0,-67),reward:300}
 ];
 const checkpoints=missions.map(m=>m.point);
 const rings=[];checkpoints.forEach(p=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.23,8,32),yellow);ring.rotation.x=Math.PI/2;ring.position.set(p.x,1.5,p.z);scene.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4,8),new THREE.MeshBasicMaterial({color:0xffbb66,transparent:true,opacity:.28}));beam.position.set(p.x,2,p.z);scene.add(beam);rings.push(ring)});
@@ -1291,7 +1361,7 @@ function updateObjective(){
  document.querySelector('#discoveries').textContent=checkpointIndex+' / '+missions.length;
  if(!missionStarted){document.querySelector('#missionType').textContent='MISSÕES DISPONÍVEIS';document.querySelector('#missionTitle').textContent='TRABALHOS DA CIDADE';document.querySelector('#missionDesc').textContent='Entra no carro e carrega em F para aceitar o primeiro trabalho.';o.textContent='Entra no carro e inicia uma missão (F)';}
  else if(missionDone||checkpointIndex>=missions.length){missionDone=true;document.querySelector('#missionType').textContent='CAMPANHA CONCLUÍDA';document.querySelector('#missionTitle').textContent='TRABALHO FEITO';document.querySelector('#missionDesc').textContent='Concluíste os primeiros trabalhos de Sunset District.';o.textContent='Explora a cidade livremente';}
- else{document.querySelector('#missionType').textContent='MISSÃO '+String(checkpointIndex+1).padStart(2,'0')+' / 03';document.querySelector('#missionTitle').textContent=m.title;document.querySelector('#missionDesc').textContent=m.desc;o.textContent='Dirige-te a: '+m.target;}
+ else{document.querySelector('#missionType').textContent='MISSÃO '+String(checkpointIndex+1).padStart(2,'0')+' / '+String(missions.length).padStart(2,'0');document.querySelector('#missionTitle').textContent=m.title;document.querySelector('#missionDesc').textContent=m.desc;o.textContent='Dirige-te a: '+m.target;}
 }
 function toggleCar(){
  if(!gameStarted)return;
@@ -1303,7 +1373,7 @@ function toggleCar(){
  }else{
   const sideX=Math.cos(activeCar.rotation.y)*2.2,sideZ=-Math.sin(activeCar.rotation.y)*2.2;
   const exits=[{x:activeCar.position.x+sideX,z:activeCar.position.z+sideZ},{x:activeCar.position.x-sideX,z:activeCar.position.z-sideZ}];
-  const exit=exits.find(p=>!collides(p.x,p.z,.72));
+  const exit=exits.find(p=>!collides(p.x,p.z,.82)&&!cars.some(c=>c!==activeCar&&Math.hypot(p.x-c.position.x,p.z-c.position.z)<2.8)&&!trafficCars.some(v=>Math.hypot(p.x-v.mesh.position.x,p.z-v.mesh.position.z)<(v.isBus?4.8:3.4)));
   if(!exit){toast('NÃO HÁ ESPAÇO LIVRE PARA SAIR DO VEÍCULO');return}
   inCar=false;player.visible=true;player.position.set(exit.x,0,exit.z);
   heading=activeCar.rotation.y;player.rotation.y=heading;carSpeed=0;updateObjective();
@@ -1322,7 +1392,12 @@ function toggleMap(){
 function togglePhone(){phoneOpen=!phoneOpen;document.querySelector('#phone').classList.toggle('open',phoneOpen)}
 function start(){if(gameStarted)return;gameStarted=true;const overlay=document.querySelector('#start');overlay.style.opacity=0;overlay.style.pointerEvents='none';setTimeout(()=>overlay.style.display='none',700);toast('BEM-VINDO A VICE CITY');updateObjective()}
 let sideJobActive=false;const sideJobPoint=new THREE.Vector3(120,0,60);const sideJobRing=new THREE.Mesh(new THREE.TorusGeometry(2.2,.2,8,28),mat(0x8ed1df));sideJobRing.rotation.x=Math.PI/2;sideJobRing.position.set(sideJobPoint.x,1.4,sideJobPoint.z);scene.add(sideJobRing);sideJobRing.visible=false;
-function startSideJob(){if(sideJobActive){toast('ENTREGA EM CURSO · SEGUE O MARCADOR AZUL');return}sideJobActive=true;sideJobRing.visible=true;toast('TRABALHO EXTRA · ENTREGA NO EAST BAY · +€150')}
+function startSideJob(){
+ if(!gameStarted){toast('ENTRA NA CIDADE PARA ACEITAR UM TRABALHO');return}
+ if(sideJobActive){toast('ENTREGA EM CURSO · SEGUE O GPS E O MARCADOR AZUL');return}
+ sideJobActive=true;sideJobRing.visible=true;selectedMapPOI=null;updateMapSelection();
+ toast('TRABALHO EXTRA · GPS DEFINIDO PARA EAST BAY · +€150');
+}
 function saveVehicle(){
  if(!nearGarage()||inCar){toast('GUARDA O VEÍCULO NA GARAGEM, A PÉ');return}
  if(!garageFleet.includes(activeCar)){toast('SELECIONA PRIMEIRO UM VEÍCULO COM G');return}
@@ -1448,6 +1523,11 @@ function getGridRoadRoute(from,to){
  return points.filter((p,i,a)=>i===0||p.distanceTo(a[i-1])>.5);
 }
 function getRoadRoute(from,to){
+ if(to.x>=75&&to.z<=-120){
+  const points=getGridRoadRoute(from,new THREE.Vector3(120,.12,-150));
+  points.push(new THREE.Vector3(120,.12,-135),new THREE.Vector3(to.x,.12,to.z));
+  return points.filter((p,i,a)=>i===0||p.distanceTo(a[i-1])>.5);
+ }
  if(to.x>=-170)return getGridRoadRoute(from,to);
  const access=CITY_PLAN.roads.westAccess;
  const connectorZ=to.z>=0?access.hospitalZ:access.stadiumZ;
@@ -1460,6 +1540,12 @@ function getRoadRoute(from,to){
  return points.filter((p,i,a)=>i===0||p.distanceTo(a[i-1])>.5);
 }
 function routeLength(points){let d=0;for(let i=1;i<points.length;i++)d+=points[i].distanceTo(points[i-1]);return Math.round(d)}
+function getNavigationTarget(){
+ if(sideJobActive)return {point:sideJobPoint,label:'ENTREGA EAST BAY',kind:'side-job'};
+ if(missionStarted&&!missionDone&&missions[checkpointIndex])return {point:missions[checkpointIndex].point,label:missions[checkpointIndex].target,kind:'mission'};
+ if(selectedMapPOI)return {point:new THREE.Vector3(selectedMapPOI.x,0,selectedMapPOI.z),label:selectedMapPOI.title||selectedMapPOI.name,kind:'poi'};
+ return null;
+}
 
 function drawMap(){
  const size=resizeMapCanvas(),W=size.width,H=size.height;
@@ -1522,20 +1608,11 @@ function drawMap(){
   drawMapPoi({id:'side-job',name:'ENTREGA',title:'ENTREGA EAST BAY',x:sideJobPoint.x,z:sideJobPoint.z,category:'service'},view,false,false);
  }
  const actor=inCar?activeCar:player,p=actor.position,yaw=actor.rotation.y;
- if(mapExpanded&&missionStarted&&!missionDone){
-  const destination=missions[checkpointIndex].point;
-  drawMapRoute(getRoadRoute(p,destination),view,'#ffbd72',3.2);
- }
- if(mapExpanded&&selectedMapPOI){
-  let route;
-  if(selectedMapPOI.z< -150){
-   const coastEnd=new THREE.Vector3(selectedMapPOI.x,.12,-150);
-   route=getGridRoadRoute(p,coastEnd);
-   route.push(new THREE.Vector3(selectedMapPOI.x,.12,selectedMapPOI.z));
-  }else{
-   route=getRoadRoute(p,new THREE.Vector3(selectedMapPOI.x,.12,selectedMapPOI.z));
-  }
-  drawMapRoute(route,view,'#7fc5e4',2.4);
+ const navigation=getNavigationTarget();
+ if(mapExpanded&&navigation){
+  const route=getRoadRoute(p,navigation.point);
+  const routeColor=navigation.kind==='side-job'?'#7fc5e4':navigation.kind==='poi'?'#9bc7a2':'#ffbd72';
+  drawMapRoute(route,view,routeColor,navigation.kind==='side-job'?3:2.6);
  }
  // Player marker and direction arrow.
  const marker=mapPointToScreen(p.x,p.z,view),fx=Math.sin(yaw),fy=Math.cos(yaw),px=fy,py=-fx;
@@ -1670,9 +1747,9 @@ if(!insideWorkshop&&!insideCafe&&missionStarted&&!missionDone&&checkpointIndex<m
 if(cameraMode==='first'){const eyeY=actor.position.y+(inCar?1.35:1.68);const eyeOffset=inCar?.45:0;const eye=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*eyeOffset,eyeY,actor.position.z+Math.cos(actor.rotation.y)*eyeOffset);const look=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*24,eyeY,actor.position.z+Math.cos(actor.rotation.y)*24);camera.position.lerp(eye,1-Math.pow(.00001,dt));camera.lookAt(look)}else{const interior=insideWorkshop||insideCafe;const distance=interior?-7.5:-11,elevation=interior?3.4:8;const desired=new THREE.Vector3(actor.position.x+Math.sin(actor.rotation.y)*distance,actor.position.y+elevation,actor.position.z+Math.cos(actor.rotation.y)*distance);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(actor.position.x,actor.position.y+1.2,actor.position.z)}
 gpsRefreshTimer+=dt;
 if(gpsRefreshTimer>=.2){
- const target=missionStarted&&!missionDone?missions[checkpointIndex].point:null;
- const dist=target?routeLength(getRoadRoute(actor.position,target)):0;
- document.querySelector('#gps-distance').textContent=target?dist+' M · '+missions[checkpointIndex].target.toUpperCase():'SEM DESTINO';
+ const navigation=getNavigationTarget();
+ const dist=navigation?routeLength(getRoadRoute(actor.position,navigation.point)):0;
+ document.querySelector('#gps-distance').textContent=navigation?dist+' M · '+navigation.label.toUpperCase():'SEM DESTINO';
  gpsRefreshTimer=0;
 }
 const staminaPct=Math.round(stamina);document.querySelector('#stamina-bar').style.width=staminaPct+'%';document.querySelector('#stamina-value').textContent=staminaPct;document.querySelector('#health-bar').style.width=health+'%';document.querySelector('#health-value').textContent=health;document.querySelector('#armor-bar').style.width=armor+'%';document.querySelector('#armor-value').textContent=armor;
