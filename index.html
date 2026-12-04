@@ -1408,7 +1408,7 @@ const mapCategoryStyles={food:{label:'Cafés e restauração',symbol:'C',color:'
 function updateMapSelection(){const name=document.querySelector('#map-selection-name'),info=document.querySelector('#map-selection-info'),clear=document.querySelector('#map-clear-selection');if(!selectedMapPOI){name.textContent='Nenhum local selecionado';info.textContent='Seleciona um símbolo no mapa.';clear.style.display='none';return}name.textContent=selectedMapPOI.title||selectedMapPOI.name;info.textContent=getCityDistrict(selectedMapPOI.x,selectedMapPOI.z).name+' · X '+Math.round(selectedMapPOI.x)+' · Z '+Math.round(selectedMapPOI.z);clear.style.display='inline-block'}
 function setMapFilter(category){if(category==='all'){for(const k of Object.keys(mapView.filters))mapView.filters[k]=true}else if(Object.prototype.hasOwnProperty.call(mapView.filters,category))mapView.filters[category]=!mapView.filters[category];document.querySelectorAll('[data-map-filter]').forEach(button=>{const key=button.dataset.mapFilter;button.classList.toggle('active',key==='all'?Object.values(mapView.filters).every(Boolean):!!mapView.filters[key])});drawMap()}
 function resizeMapCanvas(){const rect=map.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));if(width!==map.width||height!==map.height||dpr!==lastMapDpr){map.width=width;map.height=height;lastMapDpr=dpr}ctx.setTransform(dpr,0,0,dpr,0,0);return {width:rect.width,height:rect.height}}
-function getMapProjection(width,height){const actor=inCar?activeCar:player;if(mapExpanded){const scale=Math.min((width-54)/425,(height-54)/400)*mapView.zoom;return {scale,cx:width/2,cy:height/2,centerX:mapView.centerX,centerZ:mapView.centerZ}}return {scale:Math.min(width,height)/240,cx:width/2,cy:height/2,centerX:actor.position.x,centerZ:actor.position.z}}
+function getMapProjection(width,height){const actor=inCar?activeCar:player;if(mapExpanded){const scale=Math.min((width-54)/425,(height-54)/400)*mapView.zoom;return {scale,cx:width/2,cy:height/2,centerX:mapView.centerX,centerZ:mapView.centerZ,width,height}}return {scale:Math.min(width,height)/240,cx:width/2,cy:height/2,centerX:actor.position.x,centerZ:actor.position.z,width,height}}
 function mapPointToScreen(x,z,view){return {x:view.cx+(x-view.centerX)*view.scale,y:view.cy+(z-view.centerZ)*view.scale}}
 function drawMapRoad(axis,coordinate,start,end,width,color,view){const p=mapPointToScreen(axis==='horizontal'?start:coordinate,axis==='horizontal'?coordinate:start,view),q=mapPointToScreen(axis==='horizontal'?end:coordinate,axis==='horizontal'?coordinate:end,view);ctx.fillStyle=color;if(axis==='horizontal')ctx.fillRect(p.x,p.y-width*view.scale/2,q.x-p.x,width*view.scale);else ctx.fillRect(p.x-width*view.scale/2,p.y,width*view.scale,q.y-p.y)}
 function drawMapRoute(points,view,color,lineWidth){if(!points||points.length<2)return;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([8,5]);ctx.beginPath();points.forEach((p,i)=>{const q=mapPointToScreen(p.x,p.z,view);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)});ctx.stroke();ctx.restore()}
@@ -1449,40 +1449,97 @@ function getRoadRoute(from,to){
  return points.filter((p,i,a)=>i===0||p.distanceTo(a[i-1])>.5);
 }
 function routeLength(points){let d=0;for(let i=1;i<points.length;i++)d+=points[i].distanceTo(points[i-1]);return Math.round(d)}
+
 function drawMap(){
- ctx.clearRect(0,0,300,300);ctx.fillStyle='#1b3038';ctx.fillRect(0,0,300,300);
- ctx.fillStyle='#56636a';
-for(const n of roadLines){
- if(!isAvenue('vertical',n)){const w=Math.max(5,Math.round(ROAD_DESIGN.secondary.totalWidth*MAP_SCALE)),p=150+n*MAP_SCALE;ctx.fillRect(p-w/2,0,w,300)}
- if(!isAvenue('horizontal',n)){const w=Math.max(5,Math.round(ROAD_DESIGN.secondary.totalWidth*MAP_SCALE)),p=150+n*MAP_SCALE;ctx.fillRect(0,p-w/2,300,w)}
-}
-for(const avenue of CITY_PLAN.roads.avenues){
- const w=Math.max(5,Math.round(avenue.width*MAP_SCALE));ctx.fillStyle=avenue.role==='coastal'?'#71818a':'#687983';
- if(avenue.axis==='horizontal')ctx.fillRect(0,150+avenue.coordinate*MAP_SCALE-w/2,300,w);
- else ctx.fillRect(150+avenue.coordinate*MAP_SCALE-w/2,0,w,300);
-}
-for(const link of CITY_PLAN.roads.connectors){
- const w=Math.max(5,Math.round((link.width||ROAD_DESIGN.secondary.totalWidth)*MAP_SCALE));
- if(link.axis==='horizontal')ctx.fillRect(150+link.start*MAP_SCALE,150+link.coordinate*MAP_SCALE-w/2,(link.end-link.start)*MAP_SCALE,w);
- else ctx.fillRect(150+link.coordinate*MAP_SCALE-w/2,150+link.start*MAP_SCALE,w,(link.end-link.start)*MAP_SCALE);
-}
-ctx.fillStyle='#36899b';ctx.fillRect(0,0,300,24);ctx.fillStyle='#d4b88d';ctx.fillRect(0,24,300,5);
- const mapPoints=CITY_PLAN.pointsOfInterest;
- mapPoints.forEach(p=>{
+ const size=resizeMapCanvas(),W=size.width,H=size.height;
+ if(!W||!H)return;
+ const view=getMapProjection(W,H);
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle='#152a34';ctx.fillRect(0,0,W,H);
+ const nw=mapPointToScreen(CITY_PLAN.bounds.minX,-158,view);
+ const se=mapPointToScreen(CITY_PLAN.bounds.maxX,166,view);
+ // Deep water, shoreline and land.
+ ctx.fillStyle='#16465b';
+ const seaTop=mapPointToScreen(CITY_PLAN.bounds.minX,-225,view);
+ const seaBottom=mapPointToScreen(CITY_PLAN.bounds.maxX,-158,view);
+ ctx.fillRect(seaTop.x,seaTop.y,seaBottom.x-seaTop.x,seaBottom.y-seaTop.y);
+ ctx.fillStyle='#d2bd94';ctx.fillRect(nw.x,nw.y,se.x-nw.x,Math.max(1,2*view.scale));
+ ctx.fillStyle='#9b9e8d';ctx.fillRect(nw.x,nw.y,se.x-nw.x,se.y-nw.y);
+ // Urban blocks and green spaces.
+ for(const block of cityBlocks){
+  const q=mapPointToScreen(block.x,block.z,view),side=13*view.scale;
+  if(q.x+side/2<0||q.x-side/2>W||q.y+side/2<0||q.y-side/2>H)continue;
+  if(block.use==='pocket-park')ctx.fillStyle='#66815f';
+  else if(block.use==='office')ctx.fillStyle='#72858a';
+  else if(block.use==='hotel')ctx.fillStyle='#cf9d8b';
+  else if(block.use==='retail'||block.use==='commercial')ctx.fillStyle='#b9a17c';
+  else ctx.fillStyle='#aaa995';
+  ctx.fillRect(q.x-side/2,q.y-side/2,side,side);
+ }
+ // Secondary streets.
+ for(const n of roadLines){
+  if(!isAvenue('vertical',n))drawMapRoad('vertical',n,-170,170,ROAD_DESIGN.secondary.totalWidth,'#59656a',view);
+  if(!isAvenue('horizontal',n))drawMapRoad('horizontal',n,-170,170,ROAD_DESIGN.secondary.totalWidth,'#59656a',view);
+ }
+ // Primary avenues and landscaped central medians.
+ for(const avenue of CITY_PLAN.roads.avenues){
+  drawMapRoad(avenue.axis,avenue.coordinate,-170,170,avenue.width,avenue.role==='coastal'?'#71818a':'#6a7a80',view);
+  drawMapRoad(avenue.axis,avenue.coordinate,-170,170,ROAD_DESIGN.avenue.medianWidth,'#648158',view);
+ }
+ // Dedicated links to the hospital and stadium.
+ for(const link of CITY_PLAN.roads.connectors){
+  drawMapRoad(link.axis,link.coordinate,link.start,link.end,link.width||ROAD_DESIGN.secondary.totalWidth,'#59656a',view);
+ }
+ // District names only appear on the large city map.
+ if(mapExpanded){
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const district of CITY_PLAN.districts){
+   const x=(district.bounds.minX+district.bounds.maxX)/2;
+   const z=(district.bounds.minZ+district.bounds.maxZ)/2;
+   const q=mapPointToScreen(x,z,view);
+   ctx.font='800 10px Inter';ctx.fillStyle='rgba(245,231,207,.78)';
+   ctx.fillText(district.name,q.x,q.y);
+  }
+  ctx.restore();
+ }
+ // Points of interest and the active side-job marker.
+ for(const p of CITY_PLAN.pointsOfInterest){
   const active=missionStarted&&!missionDone&&Number.isInteger(p.missionIndex)&&p.missionIndex===checkpointIndex;
-  const personal=p.id==='garage'||p.id==='apartment';
-  const x=150+p.x*MAP_SCALE,y=150+p.z*MAP_SCALE;
-  ctx.fillStyle=active?'#ffbd72':p.color;ctx.beginPath();ctx.arc(x,y,personal?6:(active?7:4),0,Math.PI*2);ctx.fill();
-  ctx.font=personal||active?'bold 9px Inter':'8px Inter';ctx.textAlign='center';ctx.fillStyle=active?'#fff':p.color;ctx.fillText(p.name,x,y-8);
- });
+  drawMapPoi(p,view,p===selectedMapPOI,active);
+ }
+ if(sideJobActive){
+  drawMapPoi({id:'side-job',name:'ENTREGA',title:'ENTREGA EAST BAY',x:sideJobPoint.x,z:sideJobPoint.z,category:'service'},view,false,false);
+ }
  const actor=inCar?activeCar:player,p=actor.position,yaw=actor.rotation.y;
- const mx=150+p.x*MAP_SCALE,my=150+p.z*MAP_SCALE;
- // Direction arrow: points in the exact direction the player/car is facing.
- // Draw the arrow from the actor's actual forward vector (+Z rotated by yaw).
- const fx=Math.sin(yaw),fy=Math.cos(yaw),px=fy,py=-fx;
- if(missionStarted&&!missionDone){const dest=missions[checkpointIndex].point,route=getRoadRoute(p,dest);ctx.strokeStyle='rgba(255,190,112,.95)';ctx.lineWidth=2.5;ctx.setLineDash([5,3]);ctx.beginPath();route.forEach((q,i)=>{const qx=150+q.x*MAP_SCALE,qy=150+q.z*MAP_SCALE;if(i===0)ctx.moveTo(qx,qy);else ctx.lineTo(qx,qy)});ctx.stroke();ctx.setLineDash([])}
- ctx.fillStyle='#fff';ctx.strokeStyle='#0b1720';ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(mx+fx*12,my+fy*12);ctx.lineTo(mx-fx*8+px*6,my-fy*8+py*6);ctx.lineTo(mx-fx*4,my-fy*4);ctx.lineTo(mx-fx*8-px*6,my-fy*8-py*6);ctx.closePath();ctx.fill();ctx.stroke();
+ if(mapExpanded&&missionStarted&&!missionDone){
+  const destination=missions[checkpointIndex].point;
+  drawMapRoute(getRoadRoute(p,destination),view,'#ffbd72',3.2);
+ }
+ if(mapExpanded&&selectedMapPOI){
+  let route;
+  if(selectedMapPOI.z< -150){
+   const coastEnd=new THREE.Vector3(selectedMapPOI.x,.12,-150);
+   route=getGridRoadRoute(p,coastEnd);
+   route.push(new THREE.Vector3(selectedMapPOI.x,.12,selectedMapPOI.z));
+  }else{
+   route=getRoadRoute(p,new THREE.Vector3(selectedMapPOI.x,.12,selectedMapPOI.z));
+  }
+  drawMapRoute(route,view,'#7fc5e4',2.4);
+ }
+ // Player marker and direction arrow.
+ const marker=mapPointToScreen(p.x,p.z,view),fx=Math.sin(yaw),fy=Math.cos(yaw),px=fy,py=-fx;
+ ctx.save();ctx.translate(marker.x,marker.y);
+ ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fillStyle='#0b1c25';ctx.fill();
+ ctx.beginPath();ctx.moveTo(fx*12,fy*12);
+ ctx.lineTo(-fx*7+px*6,-fy*7+py*6);
+ ctx.lineTo(-fx*4,-fy*4);
+ ctx.lineTo(-fx*7-px*6,-fy*7-py*6);
+ ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#142833';ctx.stroke();
+ ctx.restore();
+ if(mapExpanded){
+  document.querySelector('#map-area').textContent=getCityDistrict(p.x,p.z).name;
+  document.querySelector('#map-coordinates').textContent='X '+Math.round(p.x)+' · Z '+Math.round(p.z);
+ }
 }
 let last=performance.now(),mapRefreshTimer=0,gpsRefreshTimer=0;
 let performanceFrames=0,performanceWindowStart=performance.now(),slowAutoWindows=0,fastAutoWindows=0;
