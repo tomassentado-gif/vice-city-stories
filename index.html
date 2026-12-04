@@ -1541,6 +1541,83 @@ function drawMap(){
   document.querySelector('#map-coordinates').textContent='X '+Math.round(p.x)+' · Z '+Math.round(p.z);
  }
 }
+
+function setMapZoom(direction){
+ mapView.zoom=Math.max(.65,Math.min(2.6,mapView.zoom*(direction>0?1.18:.85)));
+ drawMap();
+}
+function centerMapOnPlayer(){
+ const actor=inCar?activeCar:player;
+ mapView.centerX=actor.position.x;mapView.centerZ=actor.position.z;
+ mapView.zoom=Math.max(mapView.zoom,1.15);drawMap();
+}
+function resetMapView(){
+ mapView.centerX=-32;mapView.centerZ=-20;mapView.zoom=1;
+ selectedMapPOI=null;updateMapSelection();drawMap();
+}
+function selectMapPOI(p){
+ selectedMapPOI=p;updateMapSelection();drawMap();
+}
+function mapScreenToWorld(clientX,clientY){
+ const rect=map.getBoundingClientRect(),view=getMapProjection(rect.width,rect.height);
+ const sx=clientX-rect.left,sy=clientY-rect.top;
+ return {x:view.centerX+(sx-view.cx)/view.scale,z:view.centerZ+(sy-view.cy)/view.scale,view,sx,sy};
+}
+map.addEventListener('wheel',e=>{
+ if(!mapExpanded)return;
+ e.preventDefault();setMapZoom(e.deltaY<0?1:-1);
+},{passive:false});
+map.addEventListener('pointerdown',e=>{
+ if(!mapExpanded)return;
+ e.preventDefault();mapView.dragging=true;mapView.moved=false;
+ mapView.downX=e.clientX;mapView.downY=e.clientY;
+ mapView.lastX=e.clientX;mapView.lastY=e.clientY;
+ try{map.setPointerCapture(e.pointerId)}catch(err){}
+});
+map.addEventListener('pointermove',e=>{
+ if(!mapExpanded||!mapView.dragging)return;
+ const dx=e.clientX-mapView.lastX,dy=e.clientY-mapView.lastY;
+ if(Math.hypot(e.clientX-mapView.downX,e.clientY-mapView.downY)>5)mapView.moved=true;
+ const rect=map.getBoundingClientRect(),view=getMapProjection(rect.width,rect.height);
+ mapView.centerX-=dx/view.scale;mapView.centerZ-=dy/view.scale;
+ mapView.lastX=e.clientX;mapView.lastY=e.clientY;drawMap();
+});
+function finishMapPointer(e){
+ if(!mapView.dragging)return;
+ mapView.dragging=false;
+ if(mapExpanded&&!mapView.moved){
+  const point=mapScreenToWorld(e.clientX,e.clientY);
+  let nearest=null,best=18;
+  for(const p of CITY_PLAN.pointsOfInterest){
+   if(!mapView.filters[p.category])continue;
+   const q=mapPointToScreen(p.x,p.z,point.view);
+   const distance=Math.hypot(q.x-point.sx,q.y-point.sy);
+   if(distance<best){nearest=p;best=distance}
+  }
+  if(nearest)selectMapPOI(nearest);
+ }
+}
+map.addEventListener('pointerup',finishMapPointer);
+map.addEventListener('pointercancel',()=>{mapView.dragging=false});
+map.addEventListener('click',()=>{if(!mapExpanded)toggleMap()});
+document.querySelector('#map-close').addEventListener('click',toggleMap);
+document.querySelector('#map-center-player').addEventListener('click',centerMapOnPlayer);
+document.querySelector('#map-reset-view').addEventListener('click',resetMapView);
+document.querySelector('#map-clear-selection').addEventListener('click',()=>{
+ selectedMapPOI=null;updateMapSelection();drawMap();
+});
+document.querySelector('#map-zoom-controls').addEventListener('click',e=>{
+ const button=e.target.closest('[data-map-zoom]');
+ if(button)setMapZoom(Number(button.dataset.mapZoom));
+});
+document.querySelector('#map-filter-list').addEventListener('click',e=>{
+ const button=e.target.closest('[data-map-filter]');
+ if(button)setMapFilter(button.dataset.mapFilter);
+});
+document.querySelectorAll('[data-map-filter]').forEach(button=>{
+ if(button.dataset.mapFilter!=='all')button.classList.add('active');
+});
+
 let last=performance.now(),mapRefreshTimer=0,gpsRefreshTimer=0;
 let performanceFrames=0,performanceWindowStart=performance.now(),slowAutoWindows=0,fastAutoWindows=0;
 function updatePerformance(now){
