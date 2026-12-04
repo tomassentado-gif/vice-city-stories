@@ -1222,6 +1222,7 @@ const pressedActions={
 };
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
+ if(mapExpanded){if(k==='escape'||k==='m'){e.preventDefault();toggleMap()}return}
  if(['w','a','s','d',' '].includes(k))e.preventDefault();
  if(!keys[k]&&gameStarted&&pressedActions[k])pressedActions[k]();
  keys[k]=true;
@@ -1309,7 +1310,15 @@ function toggleCar(){
  }
 }
 function toggleCamera(){cameraMode=cameraMode==='third'?'first':'third';toast(cameraMode==='first'?'CÂMARA: PRIMEIRA PESSOA':'CÂMARA: TERCEIRA PESSOA')}
-function toggleMap(){mapExpanded=!mapExpanded;document.querySelector('#mapwrap').classList.toggle('expanded',mapExpanded);toast(mapExpanded?'MAPA DA CIDADE':'MINIMAPA')}
+function toggleMap(){
+ mapExpanded=!mapExpanded;
+ document.querySelector('#mapwrap').classList.toggle('expanded',mapExpanded);
+ document.body.classList.toggle('map-open',mapExpanded);
+ document.querySelector('#map-mode-label').textContent=mapExpanded?'MAPA COMPLETO':'MINIMAPA';
+ if(mapExpanded){mapView.centerX=-32;mapView.centerZ=-20;mapView.zoom=1;selectedMapPOI=null;updateMapSelection()}
+ toast(mapExpanded?'MAPA DA CIDADE · ARRASTA PARA EXPLORAR':'MINIMAPA');
+ drawMap();
+}
 function togglePhone(){phoneOpen=!phoneOpen;document.querySelector('#phone').classList.toggle('open',phoneOpen)}
 function start(){if(gameStarted)return;gameStarted=true;const overlay=document.querySelector('#start');overlay.style.opacity=0;overlay.style.pointerEvents='none';setTimeout(()=>overlay.style.display='none',700);toast('BEM-VINDO A VICE CITY');updateObjective()}
 let sideJobActive=false;const sideJobPoint=new THREE.Vector3(120,0,60);const sideJobRing=new THREE.Mesh(new THREE.TorusGeometry(2.2,.2,8,28),mat(0x8ed1df));sideJobRing.rotation.x=Math.PI/2;sideJobRing.position.set(sideJobPoint.x,1.4,sideJobPoint.z);scene.add(sideJobRing);sideJobRing.visible=false;
@@ -1393,6 +1402,17 @@ function moveCar(dx,dz){
 }
 function resetPosition(){activeCar.position.set(5,0,5);activeCar.rotation.y=0;carSpeed=0;if(inCar)toast('VEÍCULO REPOSICIONADO');else toast('VEÍCULO DEVOLVIDO À PRAÇA')}
 const map=document.querySelector('#map'),ctx=map.getContext('2d'),MAP_SCALE=.65;
+const mapView={centerX:-32,centerZ:-20,zoom:1,dragging:false,downX:0,downY:0,lastX:0,lastY:0,moved:false,filters:{food:true,hotel:true,shop:true,service:true,waterfront:true,sports:true,vehicle:true,home:true}};
+let selectedMapPOI=null,lastMapDpr=0;
+const mapCategoryStyles={food:{label:'Cafés e restauração',symbol:'C',color:'#d58b62'},hotel:{label:'Hotéis e motel',symbol:'H',color:'#c66d72'},shop:{label:'Comércio e lojas',symbol:'$',color:'#d0aa5d'},service:{label:'Serviços e hospital',symbol:'+',color:'#6ea9c2'},waterfront:{label:'Marina e waterfront',symbol:'M',color:'#438da4'},sports:{label:'Desporto e estádio',symbol:'S',color:'#7a9a75'},vehicle:{label:'Garagem e veículos',symbol:'G',color:'#d3b06b'},home:{label:'Apartamento',symbol:'A',color:'#8999bd'}};
+function updateMapSelection(){const name=document.querySelector('#map-selection-name'),info=document.querySelector('#map-selection-info'),clear=document.querySelector('#map-clear-selection');if(!selectedMapPOI){name.textContent='Nenhum local selecionado';info.textContent='Seleciona um símbolo no mapa.';clear.style.display='none';return}name.textContent=selectedMapPOI.title||selectedMapPOI.name;info.textContent=getCityDistrict(selectedMapPOI.x,selectedMapPOI.z).name+' · X '+Math.round(selectedMapPOI.x)+' · Z '+Math.round(selectedMapPOI.z);clear.style.display='inline-block'}
+function setMapFilter(category){if(category==='all'){for(const k of Object.keys(mapView.filters))mapView.filters[k]=true}else if(Object.prototype.hasOwnProperty.call(mapView.filters,category))mapView.filters[category]=!mapView.filters[category];document.querySelectorAll('[data-map-filter]').forEach(button=>{const key=button.dataset.mapFilter;button.classList.toggle('active',key==='all'?Object.values(mapView.filters).every(Boolean):!!mapView.filters[key])});drawMap()}
+function resizeMapCanvas(){const rect=map.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));if(width!==map.width||height!==map.height||dpr!==lastMapDpr){map.width=width;map.height=height;lastMapDpr=dpr}ctx.setTransform(dpr,0,0,dpr,0,0);return {width:rect.width,height:rect.height}}
+function getMapProjection(width,height){const actor=inCar?activeCar:player;if(mapExpanded){const scale=Math.min((width-54)/425,(height-54)/400)*mapView.zoom;return {scale,cx:width/2,cy:height/2,centerX:mapView.centerX,centerZ:mapView.centerZ}}return {scale:Math.min(width,height)/240,cx:width/2,cy:height/2,centerX:actor.position.x,centerZ:actor.position.z}}
+function mapPointToScreen(x,z,view){return {x:view.cx+(x-view.centerX)*view.scale,y:view.cy+(z-view.centerZ)*view.scale}}
+function drawMapRoad(axis,coordinate,start,end,width,color,view){const p=mapPointToScreen(axis==='horizontal'?start:coordinate,axis==='horizontal'?coordinate:start,view),q=mapPointToScreen(axis==='horizontal'?end:coordinate,axis==='horizontal'?coordinate:end,view);ctx.fillStyle=color;if(axis==='horizontal')ctx.fillRect(p.x,p.y-width*view.scale/2,q.x-p.x,width*view.scale);else ctx.fillRect(p.x-width*view.scale/2,p.y,width*view.scale,q.y-p.y)}
+function drawMapRoute(points,view,color,lineWidth){if(!points||points.length<2)return;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([8,5]);ctx.beginPath();points.forEach((p,i)=>{const q=mapPointToScreen(p.x,p.z,view);if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)});ctx.stroke();ctx.restore()}
+function drawMapPoi(p,view,selected,active){if(!mapView.filters[p.category])return;const q=mapPointToScreen(p.x,p.z,view),style=mapCategoryStyles[p.category]||mapCategoryStyles.shop;if(q.x< -24||q.x>view.width+24||q.y< -24||q.y>view.height+24)return;const radius=mapExpanded?7:4;ctx.save();if(selected||active){ctx.beginPath();ctx.arc(q.x,q.y,radius+5,0,Math.PI*2);ctx.strokeStyle=active?'#fff1c9':'#ffffff';ctx.lineWidth=1.7;ctx.stroke()}ctx.beginPath();ctx.arc(q.x,q.y,radius,0,Math.PI*2);ctx.fillStyle=style.color;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#07141d';ctx.stroke();ctx.fillStyle='#11212a';ctx.font='800 '+(mapExpanded?9:6)+'px Inter';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(style.symbol,q.x,q.y+.4);if(mapExpanded){ctx.font='700 9px Inter';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='#0a1a25';ctx.strokeText(p.name,q.x,q.y-radius-4);ctx.fillStyle='#f1eee5';ctx.fillText(p.name,q.x,q.y-radius-4)}ctx.restore()}
 // Navegação por interseções: o GPS usa a malha real de ruas e evita os terrenos fechados.
 function getGridRoadRoute(from,to){
  const nearest=p=>Math.max(0,Math.min(roadLines.length-1,Math.round((p+150)/30)));
