@@ -65,6 +65,75 @@
 .interior-panel .exit-interior{margin-top:12px;background:#e9b36f;color:#12202a;border:0;text-align:center}
 body.in-interior #mapwrap,body.in-interior #gps-label,body.in-interior #mission,body.in-interior #player-hud,body.in-interior #vehicle-hud,body.in-interior #locations,body.in-interior #phone-hint,body.in-interior #controls{display:none!important}
 @media(max-width:760px){.interior-panel{right:10px;top:70px;width:min(250px,calc(100vw - 20px));padding:12px}}
+
+/* FASE D — GTA-style full-screen city map and compact driving minimap. */
+#mapwrap{display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+#map-title{flex:0 0 16px;height:16px;align-items:center}
+.map-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.map-kicker{display:none}
+.map-title-actions{display:flex;align-items:center;gap:10px}
+#map-mode-label{font-size:7px;letter-spacing:1px;color:#91a7b3}
+#map-close{display:none}
+#map-layout{display:flex;flex:1;min-width:0;min-height:0}
+#map-stage{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;background:#182b34}
+#map{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+#map:active{cursor:grabbing}
+#map-legend,#map-footer,#map-zoom-controls{display:none}
+#mapwrap.expanded{position:fixed;inset:1.5vh 1.5vw;width:auto;height:auto;padding:0;z-index:30;background:rgba(5,14,21,.98);border:1px solid rgba(233,179,111,.55);box-shadow:0 24px 80px #000b;backdrop-filter:blur(18px)}
+#mapwrap.expanded #map-title{flex:0 0 54px;height:54px;padding:0 20px;border-bottom:1px solid #ffffff20;background:linear-gradient(90deg,#122b3a,#0a1a25);font-size:initial;letter-spacing:normal}
+#mapwrap.expanded .map-heading{flex-direction:column;align-items:flex-start;gap:3px}
+#mapwrap.expanded .map-kicker{display:block;color:#e9b36f;font-size:8px;font-weight:800;letter-spacing:2.5px}
+#mapwrap.expanded #map-area{font:800 16px Inter;letter-spacing:1.8px;color:#f4eee1}
+#mapwrap.expanded .map-title-actions{gap:16px}
+#mapwrap.expanded #map-mode-label{padding:6px 9px;border:1px solid #ffffff20;color:#b9c9d1;font-size:8px}
+#map-close{display:block;padding:9px 12px;border:1px solid #ffffff30;background:#ffffff0b;color:#f3e5d0;font:700 9px Inter;letter-spacing:1px;cursor:pointer}
+#map-close b{margin-left:8px;color:#e9b36f;font-size:15px}
+#mapwrap.expanded #map-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:0}
+#mapwrap.expanded #map-stage{border-right:1px solid #ffffff20}
+#mapwrap.expanded #map-legend{display:flex;flex-direction:column;gap:15px;overflow:auto;min-height:0;padding:19px 16px;background:#0a1b26;color:#e7edf0}
+.map-side-section{display:flex;flex-direction:column;gap:6px}
+.map-section-kicker{font-size:7px;letter-spacing:2px;color:#e9b36f;font-weight:800}
+.map-side-section h3{margin:0;font:800 13px Inter;letter-spacing:1px}
+.map-side-section p{margin:0;color:#9eb0ba;font-size:9px;line-height:1.65}
+#map-filter-list{display:flex;flex-direction:column;gap:3px;margin-top:3px}
+#map-filter-list button{display:grid;grid-template-columns:24px minmax(0,1fr) 10px;align-items:center;gap:8px;padding:6px 5px;border:1px solid transparent;border-radius:4px;background:transparent;color:#9eb0ba;text-align:left;font:500 9px Inter;cursor:pointer}
+#map-filter-list button:hover,#map-filter-list button.active{border-color:#ffffff20;background:#ffffff0b;color:#fff}
+#map-filter-list button>b{color:#e9b36f;font-size:8px;opacity:.15}
+#map-filter-list button.active>b{opacity:1}
+.map-symbol{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 9px Inter;font-style:normal;color:#fff}
+.map-symbol.all{background:#a7bac4}.map-symbol.food{background:#d58b62}.map-symbol.hotel{background:#c66d72}.map-symbol.shop{background:#d0aa5d}.map-symbol.service{background:#6ea9c2}.map-symbol.waterfront{background:#438da4}.map-symbol.sports{background:#7a9a75}.map-symbol.vehicle{background:#d3b06b}.map-symbol.home{background:#8999bd}
+#map-selection{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding:10px;border:1px solid #ffffff20;background:#ffffff08}
+#map-selection-name{font:700 11px Inter;color:#fff}
+#map-selection-info{font-size:8px;line-height:1.5;color:#9eb0ba}
+#map-clear-selection{align-self:flex-start;border:0;background:transparent;color:#e9b36f;font:700 7px Inter;letter-spacing:1px;padding:4px 0;cursor:pointer;display:none}
+#map-side-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#map-side-actions button{padding:9px 5px;border:1px solid #ffffff25;background:#ffffff0a;color:#e4edf0;font:700 7px Inter;letter-spacing:.5px;cursor:pointer}
+#map-side-actions button:first-child{background:#e9b36f;color:#14232c;border-color:#e9b36f}
+#map-zoom-controls{position:absolute;left:14px;bottom:14px;display:none;gap:5px}
+#mapwrap.expanded #map-zoom-controls{display:flex}
+#map-zoom-controls button{width:34px;height:34px;border:1px solid #ffffff40;border-radius:4px;background:rgba(5,14,21,.88);color:#fff;font:700 19px Inter;cursor:pointer}
+#mapwrap.expanded #map-footer{flex:0 0 31px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-top:1px solid #ffffff20;background:#07151e;color:#a6b8c2;font:700 7px Inter;letter-spacing:1.1px}
+#map-coordinates{color:#e9b36f}
+body.map-open #top,body.map-open #mission,body.map-open #stats,body.map-open #gps-label,body.map-open #player-hud,body.map-open #vehicle-hud,body.map-open #phone,body.map-open #phone-hint,body.map-open #controls,body.map-open #locations,body.map-open #touch-controls{display:none!important}
+@media(max-width:760px){
+ #mapwrap.expanded{inset:7px}
+ #mapwrap.expanded #map-title{flex-basis:46px;height:46px;padding:0 10px}
+ #mapwrap.expanded #map-area{font-size:12px}
+ #mapwrap.expanded #map-layout{grid-template-columns:minmax(0,1fr) 174px}
+ #mapwrap.expanded #map-legend{padding:12px 9px;gap:11px}
+ #map-filter-list button{font-size:8px;padding:5px 2px;gap:5px}
+ .map-symbol{width:19px;height:19px;font-size:8px}
+ #map-side-actions{grid-template-columns:1fr}
+ #mapwrap.expanded #map-footer{font-size:6px;padding:0 8px}
+ #mapwrap.expanded #map-footer span:nth-child(2){display:none}
+}
+@media(max-width:440px){
+ #mapwrap.expanded #map-layout{grid-template-columns:minmax(0,1fr) 142px}
+ #mapwrap.expanded #map-legend{padding:9px 6px}
+ #map-side-actions button{font-size:6px}
+ #map-filter-list button{grid-template-columns:20px minmax(0,1fr) 6px;font-size:7px}
+ .map-symbol{width:18px;height:18px}
+}
 </style>
 </head>
 <body>
@@ -76,7 +145,36 @@ body.in-interior #mapwrap,body.in-interior #gps-label,body.in-interior #mission,
 <div id="vehicle-hud"><div class="speed-read"><strong id="speed">000</strong><span>KM/H</span></div><div class="gear"><span id="gear">N</span><small>MUDANÇA</small></div><div class="vehicle-condition">VEÍCULO <b>100%</b></div></div>
 <div id="phone-hint">[ P ] TELEMÓVEL</div><div id="phone"><div class="phone-top"><span>VICE MOBILE</span><span>●●● 4G</span></div><div class="phone-time">09:41</div><div class="phone-card"><small>MENSAGENS</small><b>Tommy — novo trabalho</b><p>Passa pelo Café Sunset. Tenho uma entrega para ti.</p></div><div class="phone-card"><small>CONTACTOS</small><b>Serviços da cidade</b><p>Sem chamadas recentes.</p></div><div class="phone-foot">P PARA FECHAR</div></div>
 <div id="gps-label"><span>GPS</span><b id="gps-distance">SEM DESTINO</b></div>
-<div id="mapwrap"><div id="map-title"><span>MAPA</span><b id="map-area">SUNSET DISTRICT</b></div><canvas id="map" width="300" height="300"></canvas></div>
+<div id="mapwrap" aria-label="Mapa de Vice City">
+ <div id="map-title">
+  <div class="map-heading"><span class="map-kicker">VICE CITY · 1986</span><b id="map-area">SUNSET DISTRICT</b></div>
+  <div class="map-title-actions"><span id="map-mode-label">MINIMAPA</span><button type="button" id="map-close">FECHAR MAPA <b>×</b></button></div>
+ </div>
+ <div id="map-layout">
+  <div id="map-stage"><canvas id="map" width="300" height="300" aria-label="Arrasta para mover e usa a roda do rato para aproximar"></canvas>
+   <div id="map-zoom-controls"><button type="button" data-map-zoom="-1">−</button><button type="button" data-map-zoom="1">+</button></div>
+  </div>
+  <aside id="map-legend">
+   <div class="map-side-section"><span class="map-section-kicker">NAVEGAÇÃO</span><h3>MAPA DA CIDADE</h3><p>Explora Vice City, escolhe um local e acompanha o marcador no mapa.</p></div>
+   <div class="map-side-section"><span class="map-section-kicker">LEGENDA</span><h3>LOCAIS E SERVIÇOS</h3>
+    <div id="map-filter-list">
+     <button type="button" data-map-filter="all" class="active"><i class="map-symbol all">VC</i><span>Todos os locais</span><b>●</b></button>
+     <button type="button" data-map-filter="food"><i class="map-symbol food">C</i><span>Cafés e restauração</span><b>●</b></button>
+     <button type="button" data-map-filter="hotel"><i class="map-symbol hotel">H</i><span>Hotéis e motel</span><b>●</b></button>
+     <button type="button" data-map-filter="shop"><i class="map-symbol shop">$</i><span>Comércio e lojas</span><b>●</b></button>
+     <button type="button" data-map-filter="service"><i class="map-symbol service">+</i><span>Serviços e hospital</span><b>●</b></button>
+     <button type="button" data-map-filter="waterfront"><i class="map-symbol waterfront">M</i><span>Marina e waterfront</span><b>●</b></button>
+     <button type="button" data-map-filter="sports"><i class="map-symbol sports">S</i><span>Desporto e estádio</span><b>●</b></button>
+     <button type="button" data-map-filter="vehicle"><i class="map-symbol vehicle">G</i><span>Garagem e veículos</span><b>●</b></button>
+     <button type="button" data-map-filter="home"><i class="map-symbol home">A</i><span>Apartamento</span><b>●</b></button>
+    </div>
+   </div>
+   <div id="map-selection"><span class="map-section-kicker">LOCAL SELECIONADO</span><b id="map-selection-name">Nenhum local selecionado</b><small id="map-selection-info">Seleciona um símbolo no mapa.</small><button type="button" id="map-clear-selection">LIMPAR SELEÇÃO</button></div>
+   <div id="map-side-actions"><button type="button" id="map-center-player">CENTRAR NO JOGADOR</button><button type="button" id="map-reset-view">VISTA GERAL</button></div>
+  </aside>
+ </div>
+ <div id="map-footer"><span id="map-coordinates">X 0 · Z 0</span><span>ARRASTA PARA MOVER · RODA DO RATO PARA ZOOM</span><span>N ↑</span></div>
+</div>
 <div id="locations"><h3>LOCAIS IMPORTANTES</h3><p>🏠 <b>APARTAMENTO</b><small>East Bay · coordenadas 135, 123 · tecla H à entrada</small></p>
 <p>🌴 <b>BAIRROS</b><small>Downtown · Midtown · Sunset District · East Bay · Westside · Oceanfront · Marina District</small></p><p>🚗 <b>GARAGEM / OFICINA</b><small>Sunset District · tecla G para escolher carro · I para entrar na oficina</small></p><p>☕ <b>CAFÉ SUNSET</b><small>Centro · entrada lateral · tecla I para entrar</small></p><small>L para fechar · M para ampliar o mapa · I para interiores</small></div>
 <div id="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVER / CONDUZIR<br><kbd>SHIFT</kbd> CORRER &nbsp; <kbd>E</kbd> ENTRAR / SAIR<br><kbd>R</kbd> REPOSICIONAR &nbsp; <kbd>F</kbd> MISSÃO<br><kbd>V</kbd> CÂMARA &nbsp; <kbd>M</kbd> MAPA &nbsp; <kbd>P</kbd> TELEMÓVEL &nbsp; <kbd>N</kbd> DIA/NOITE &nbsp; <kbd>G</kbd> GARAGEM &nbsp; <kbd>C</kbd> PINTURA<br><kbd>H</kbd> APARTAMENTO &nbsp; <kbd>I</kbd> INTERIORES &nbsp; <kbd>J</kbd> TRABALHO EXTRA<br><kbd>K</kbd> GUARDAR VEÍCULO &nbsp; <kbd>O</kbd> CARREGAR VEÍCULO &nbsp; <kbd>L</kbd> LOCAIS &nbsp; <kbd>Q</kbd> GRÁFICOS</div>
@@ -96,7 +194,7 @@ body.in-interior #mapwrap,body.in-interior #gps-label,body.in-interior #mission,
 <div id="workshop-panel" class="interior-panel"><h3>OFICINA SUNSET</h3><p>Melhora o teu veículo. As melhorias ficam guardadas neste dispositivo e aplicam-se à tua condução.</p><button id="buy-engine" type="button" data-buy="engine">MOTOR AFINADO<span>Mais aceleração e velocidade · € 450</span></button><button id="buy-handling" type="button" data-buy="handling">DIREÇÃO E SUSPENSÃO<span>Direção mais rápida · € 350</span></button><button id="buy-paint" type="button" data-buy="paint">PINTURA PREMIUM<span>Cor exclusiva para o veículo · € 150</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DA OFICINA · I</button></div>
 <div id="cafe-panel" class="interior-panel"><h3>CAFÉ SUNSET</h3><p>Faz uma pausa antes de voltares às ruas de Vice City.</p><button id="buy-coffee" type="button">COMPRAR CAFÉ<span>Recupera toda a resistência · € 15</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DO CAFÉ · I</button></div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 17.0 · ARCHITECTURE</p></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 18.0 · CITY MAP</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Visitaste os três locais principais de Sunset District.</p><h2 style="color:#ffb35c">+ € 750</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
