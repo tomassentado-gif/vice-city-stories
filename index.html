@@ -195,7 +195,7 @@ body.map-open #top,body.map-open #mission,body.map-open #stats,body.map-open #gp
 <div id="cafe-panel" class="interior-panel"><h3>CAFÉ SUNSET</h3><p>Faz uma pausa antes de voltares às ruas de Vice City.</p><button id="buy-coffee" type="button">COMPRAR CAFÉ<span>Recupera toda a resistência · € 15</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DO CAFÉ · I</button></div>
  <div id="marina-panel" class="interior-panel"><h3>MARINA VICE CITY</h3><p>O clube náutico da cidade. Descobre o cais, consulta a carta e fala com o capitão.</p><button id="marina-chart" type="button">CONSULTAR CARTA NÁUTICA<span>Rotas costeiras, ancoradouros e zonas de navegação</span></button><button id="marina-captain" type="button">FALAR COM O CAPITÃO<span>Informações sobre a marina e os barcos</span></button><button class="exit-interior" type="button" data-exit-interior>SAIR DA MARINA · I</button></div>
 <div id="toast"></div>
-<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 19.0 · GAMEPLAY OVERHAUL</p></div></div>
+<div id="start"><div class="startbox"><div class="pretitle">UMA CIDADE. MIL HISTÓRIAS.</div><h1>VICE CITY<br><span>STORIES</span></h1><p>Explora uma cidade costeira inspirada nos anos 80. Conduz, descobre novos locais e percorre uma cidade construída para explorar.</p><button id="play">ENTRAR NA CIDADE&nbsp; →</button><p class="foot">VERSÃO 20.0 · MARINA INTERIOR</p></div></div>
 <div id="complete"><div class="panel"><div class="eyebrow">Missão concluída</div><h2>JÁ ÉS DA CIDADE.</h2><p>Concluíste cinco trabalhos por Vice City, do centro à zona hospitalar e ao estádio.</p><h2 style="color:#ffb35c">+ € 1 300</h2><button id="again">CONTINUAR A EXPLORAR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -1007,7 +1007,7 @@ function makeMarinaSign(group,label,x,y,z,w=8,h=1.5){
  const sign=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:texture}));sign.position.set(x,y,z);group.add(sign);return sign;
 }
 function buildMarinaInterior(group){
- const cream=mat(0xe4ddca),marble=mat(0xb9b5a8),darkTeal=mat(0x173943),wood=mat(0x684a35),warmWood=mat(0x9a704e),gold=mat(0xc69a59),leather=mat(0x365b5c),navy=mat(0x263e50),metal=mat(0x879497,.38,.72),plant=mat(0x356647),red=mat(0x9c5e50);
+ const cream=mat(0xe4ddca),marble=mat(0xb9b5a8),teal=mat(0x235b68),darkTeal=mat(0x173943),wood=mat(0x684a35),warmWood=mat(0x9a704e),gold=mat(0xc69a59),leather=mat(0x365b5c),navy=mat(0x263e50),metal=mat(0x879497,.38,.72),plant=mat(0x356647),red=mat(0x9c5e50);
  const glassMarine=new THREE.MeshStandardMaterial({color:0x74b9c3,roughness:.2,metalness:.18,transparent:true,opacity:.48});
  box(group,0,-.12,0,26,.24,22,marble,false);box(group,0,-.12,-15,26,.24,8,warmWood,false);
  for(let z=-18.5;z<=-11.5;z+=1.25)box(group,0,.012,z,25.6,.025,.045,wood,false);
